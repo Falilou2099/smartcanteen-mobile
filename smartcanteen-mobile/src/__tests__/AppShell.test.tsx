@@ -56,4 +56,15 @@ describe('App shell', () => {
 
     expect(await screen.findByText('Détails du compte, de l\'identité et des coordonnées.')).toBeTruthy();
   });
+
+  it('opens another reachable profile placeholder route from the menu', async () => {
+    mockedUseFonts.mockReturnValue([true, null]);
+
+    render(<AppShell />);
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(await screen.findByText('À propos'));
+
+    expect(await screen.findByText("Informations produit et version de l'application.")).toBeTruthy();
+  });
 });
