@@ -1,5 +1,7 @@
 import type { TextStyle } from 'react-native';
 
+import { colors } from './colors';
+
 const fontFamilies = {
   body: 'Inter_400Regular',
   medium: 'Inter_500Medium',
@@ -12,25 +14,25 @@ const textStyles = {
     fontFamily: fontFamilies.heading,
     fontSize: 28,
     lineHeight: 34,
-    color: '#132014',
+    color: colors.text,
   } satisfies TextStyle,
   subtitle: {
     fontFamily: fontFamilies.medium,
     fontSize: 16,
     lineHeight: 22,
-    color: '#5C6D5F',
+    color: colors.mutedText,
   } satisfies TextStyle,
   body: {
     fontFamily: fontFamilies.body,
     fontSize: 15,
     lineHeight: 22,
-    color: '#132014',
+    color: colors.text,
   } satisfies TextStyle,
   label: {
     fontFamily: fontFamilies.medium,
     fontSize: 12,
     lineHeight: 16,
-    color: '#5C6D5F',
+    color: colors.mutedText,
   } satisfies TextStyle,
 } as const;
 

@@ -5,6 +5,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppLoadingScreen } from './components';
+import { AppProvider } from './context';
 import { AppNavigator } from './navigation/AppNavigator';
 import { colors } from './theme';
 
@@ -17,16 +19,18 @@ export default function AppShell() {
     Sora_600SemiBold,
   });
 
-  if (!fontsLoaded) {
-    return null;
-  }
-
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
       <SafeAreaProvider>
-        <NavigationContainer>
-          <AppNavigator />
-        </NavigationContainer>
+        <AppProvider>
+          {fontsLoaded ? (
+            <NavigationContainer>
+              <AppNavigator />
+            </NavigationContainer>
+          ) : (
+            <AppLoadingScreen />
+          )}
+        </AppProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

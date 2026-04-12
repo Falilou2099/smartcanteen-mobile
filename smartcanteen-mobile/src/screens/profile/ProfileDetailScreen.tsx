@@ -1,4 +1,4 @@
-import { PlaceholderScreen } from '../PlaceholderScreen';
+import { ScreenContainer } from '../../components';
 
 type ProfileDetailScreenProps = {
   title: string;
@@ -6,5 +6,5 @@ type ProfileDetailScreenProps = {
 };
 
 export function ProfileDetailScreen({ title, description }: ProfileDetailScreenProps) {
-  return <PlaceholderScreen title={title} description={description} />;
+  return <ScreenContainer title={title} description={description} />;
 }

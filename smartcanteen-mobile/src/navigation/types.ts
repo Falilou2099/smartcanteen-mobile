@@ -1,17 +1,19 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+import { appRoutes } from '../services';
+
 export type ProfileStackParamList = {
-  ProfileHome: undefined;
-  PersonalInfo: undefined;
-  MealPreferences: undefined;
-  Notifications: undefined;
-  HelpCenter: undefined;
-  About: undefined;
+  [appRoutes.profile.home]: undefined;
+  [appRoutes.profile.personalInfo]: undefined;
+  [appRoutes.profile.mealPreferences]: undefined;
+  [appRoutes.profile.notifications]: undefined;
+  [appRoutes.profile.helpCenter]: undefined;
+  [appRoutes.profile.about]: undefined;
 };
 
 export type MainTabParamList = {
-  Home: undefined;
-  Reserve: undefined;
-  Meals: undefined;
-  Profile: NavigatorScreenParams<ProfileStackParamList> | undefined;
+  [appRoutes.tabs.home]: undefined;
+  [appRoutes.tabs.reserve]: undefined;
+  [appRoutes.tabs.meals]: undefined;
+  [appRoutes.tabs.profile]: NavigatorScreenParams<ProfileStackParamList> | undefined;
 };

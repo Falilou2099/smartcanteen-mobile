@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAppContext } from '../context';
 import { colors, radii, spacing, shadows, typography } from '../theme';
 
 type ScreenContainerProps = {
@@ -11,10 +12,12 @@ type ScreenContainerProps = {
 };
 
 export function ScreenContainer({ title, description, children }: ScreenContainerProps) {
+  const { appName } = useAppContext();
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.card}>
-        <Text style={styles.kicker}>SmartCanteen</Text>
+        <Text style={styles.kicker}>{appName}</Text>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.description}>{description}</Text>
         {children}
