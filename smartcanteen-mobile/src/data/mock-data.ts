@@ -20,9 +20,9 @@ import type {
 } from '../types';
 
 const profileStats = [
-  { id: 'meals-saved', value: '128', label: 'Repas sauvés' },
-  { id: 'co2-saved', value: '48 kg', label: 'CO2 évité' },
-  { id: 'streak', value: '9 j', label: 'Série active' },
+  { id: 'meals-this-month', value: '47', label: 'Repas ce mois' },
+  { id: 'attendance', value: '96%', label: 'Présence' },
+  { id: 'meals-saved', value: '12', label: 'Repas sauvés' },
 ] as const;
 
 export const reservationDays: ReservationDay[] = [
@@ -167,13 +167,13 @@ export const paymentMethods: PaymentMethod[] = [
     status: 'configured',
   },
   {
-    id: 'payment-wallet-1',
-    brand: 'Wallet',
-    last4: '0000',
-    label: 'Portefeuille SmartCanteen',
-    expiresLabel: 'Solde disponible',
+    id: 'payment-badge-1',
+    brand: 'Badge',
+    last4: '3021',
+    label: 'Badge cantine',
+    expiresLabel: 'Activé au bureau',
     isPrimary: false,
-    status: 'pending',
+    status: 'configured',
   },
 ];
 
@@ -181,12 +181,19 @@ export const faqItems: FAQItem[] = [
   {
     id: 'faq-1',
     question: 'Puis-je modifier une réservation après validation ?',
-    answer: 'Pas dans cette maquette. Le prochain écran pourra proposer une annulation puis une nouvelle réservation.',
+    answer:
+      'Pas dans cette maquette. Le prochain écran pourra proposer une annulation puis une nouvelle réservation.',
   },
   {
     id: 'faq-2',
-    question: 'Comment sont calculées les économies anti-gaspillage ?',
-    answer: 'Les statistiques sont simulées localement à partir de données de démonstration déterministes.',
+    question: 'Comment sont calculés mes indicateurs ?',
+    answer:
+      'Les statistiques sont simulées localement à partir de données de démonstration déterministes.',
+  },
+  {
+    id: 'faq-3',
+    question: 'Qui contacter pour un problème de paiement ?',
+    answer: 'Le support SmartCanteen répond sur support@smartcanteen.test pendant les horaires ouvrés.',
   },
 ];
 
@@ -194,12 +201,20 @@ export const legalSections: LegalSection[] = [
   {
     id: 'legal-privacy',
     title: 'Confidentialité',
-    body: 'Cette version locale ne synchronise aucune donnée hors de l appareil. Les informations affichées proviennent de constantes de démonstration.',
+    body:
+      "Cette version locale ne synchronise aucune donnée hors de l'appareil. Les informations affichées proviennent de constantes de démonstration.",
   },
   {
     id: 'legal-terms',
     title: 'Conditions de réservation',
-    body: 'Les réservations générées dans la maquette ne déclenchent aucun paiement réel et expirent avec la session de l application.',
+    body:
+      "Les réservations générées dans la maquette ne déclenchent aucun paiement réel et expirent avec la session de l'application.",
+  },
+  {
+    id: 'legal-responsibility',
+    title: 'Responsabilité',
+    body:
+      "Cette interface sert uniquement à présenter un flux mobile. Aucun engagement contractuel n'est créé par les contenus affichés.",
   },
 ];
 
@@ -237,11 +252,12 @@ export const userProfile: UserProfile = {
   initials: 'JD',
   roleLabel: 'Product Designer',
   company: 'SmartCanteen Studio',
+  subtitle: 'Product Designer · SmartCanteen Studio',
   email: 'jeanne.diallo@smartcanteen.test',
   phone: '+33 6 12 34 56 78',
-  mealPreferencesSummary: 'Vegetarien, sans arachide',
+  mealPreferencesSummary: 'Végétarien, sans arachide, faible en gluten',
   memberSinceLabel: 'Membre depuis mars 2024',
-  walletBalanceLabel: 'Solde: 24,50 EUR',
+  walletBalanceLabel: '24,50 EUR disponibles',
   stats: [...profileStats],
 };
 
@@ -304,96 +320,112 @@ export const reservationOptions: ReservationOptionsData = {
 };
 
 export const profileScreenDataMap: Record<ProfileScreenKey, ProfileScreenData> = {
-  personalInfo: {
-    key: 'personalInfo',
-    title: 'Informations personnelles',
-    description: "Détails du compte, de l'identité et des coordonnées.",
-    sections: [
-      {
-        id: 'identity',
-        title: 'Identité',
-        items: [
-          { label: 'Nom', value: userProfile.fullName },
-          { label: 'Rôle', value: userProfile.roleLabel },
-          { label: 'Entreprise', value: userProfile.company },
-        ],
-      },
-      {
-        id: 'contact',
-        title: 'Coordonnées',
-        items: [
-          { label: 'Email', value: userProfile.email },
-          { label: 'Téléphone', value: userProfile.phone },
-        ],
-      },
-    ],
-    paymentMethods,
-  },
-  mealPreferences: {
-    key: 'mealPreferences',
-    title: 'Préférences de repas',
-    description: 'Gestion des régimes, allergies et préférences.',
+  allergensAndDiets: {
+    key: 'allergensAndDiets',
+    title: 'Allergènes & régimes',
+    description: 'Gestion de vos allergies, régimes et exclusions.',
     sections: [
       {
         id: 'diet',
-        title: 'Regime actuel',
+        title: 'Régime actif',
         items: [
-          { label: 'Preference', value: userProfile.mealPreferencesSummary },
-          { label: 'Menu favori', value: 'Green bowl proteine' },
+          { label: 'Choix principal', value: 'Végétarien' },
+          { label: 'Option prioritaire', value: 'Faible en gluten' },
+          { label: 'Résumé', value: userProfile.mealPreferencesSummary },
+        ],
+      },
+      {
+        id: 'allergies',
+        title: 'Allergies déclarées',
+        items: [
+          { label: 'Arachides', value: 'À éviter strictement' },
+          { label: 'Fruits à coque', value: 'Signalement en cuisine' },
+          { label: 'Lait', value: 'Tolérance légère' },
+        ],
+      },
+      {
+        id: 'exclusions',
+        title: 'Préférences de service',
+        items: [
+          { label: 'Préparation', value: 'Sauces servies à part' },
+          { label: 'Desserts', value: 'Priorité aux options fruitées' },
         ],
       },
     ],
     callout: {
       tone: 'info',
-      title: 'Profil nutritionnel',
-      message: 'Les futures iterations pourront brancher vos filtres repas sur ces preferences.',
+      title: 'Cuisine prévenue',
+      message: 'Ces informations restent locales mais structurent déjà le futur filtre repas.',
     },
   },
   notifications: {
     key: 'notifications',
     title: 'Notifications',
-    description: 'Réglages des alertes pour les réservations et les repas.',
+    description: 'Choisissez comment SmartCanteen vous contacte.',
     sections: [
       {
         id: 'notification-summary',
-        title: 'Resume',
+        title: 'Résumé',
         items: [
           { label: 'Canal principal', value: 'Push' },
-          { label: 'Digest hebdo', value: 'Desactive' },
+          { label: 'Rythme', value: 'Rappels utiles uniquement' },
         ],
       },
     ],
     notificationSettings,
   },
-  helpCenter: {
-    key: 'helpCenter',
-    title: 'Aide et support',
-    description: 'Accès rapide aux réponses et au support.',
+  payment: {
+    key: 'payment',
+    title: 'Paiement',
+    description: 'Cartes enregistrées, portefeuille et badge cantine.',
+    sections: [
+      {
+        id: 'wallet',
+        title: 'Portefeuille SmartCanteen',
+        items: [
+          { label: 'Solde', value: userProfile.walletBalanceLabel },
+          { label: 'Dernier rechargement', value: 'Ajout de 15,00 EUR lundi' },
+          { label: 'Paiement par défaut', value: 'Carte entreprise •• 0428' },
+        ],
+      },
+    ],
+    paymentMethods,
+    callout: {
+      tone: 'success',
+      title: 'Paiement local uniquement',
+      message: 'Aucun moyen de paiement réel n est débité dans cette maquette.',
+    },
+  },
+  helpFaq: {
+    key: 'helpFaq',
+    title: 'Aide & FAQ',
+    description: 'Accès rapide au support et aux réponses fréquentes.',
     sections: [
       {
         id: 'support',
         title: 'Support',
         items: [
           { label: 'Email', value: 'support@smartcanteen.test' },
-          { label: 'Disponibilite', value: 'Lun-Ven 9h-18h' },
+          { label: 'Disponibilité', value: 'Lun-Ven 9h-18h' },
+          { label: 'Temps de réponse', value: 'Moins de 24h ouvrées' },
         ],
       },
     ],
     faqItems,
     callout: {
       tone: 'warning',
-      title: 'Centre de support local',
-      message: 'Les contenus restent factices pour permettre aux futurs ecrans de gerer les etats vide et erreur.',
+      title: 'Besoin d aide immédiate ?',
+      message: 'Le support local est simulé mais les questions fréquentes suivent le mockup final.',
     },
   },
-  about: {
-    key: 'about',
-    title: 'À propos',
-    description: "Informations produit et version de l'application.",
+  termsOfUse: {
+    key: 'termsOfUse',
+    title: "Conditions d'utilisation",
+    description: 'Cadre local de démonstration de l application SmartCanteen.',
     sections: [
       {
         id: 'product',
-        title: 'Produit',
+        title: 'Version affichée',
         items: [
           { label: 'Version', value: '0.1.0-demo' },
           { label: 'Build', value: 'smartcanteen-local' },
@@ -411,11 +443,11 @@ export const appScenarioFlags: AppScenarioFlags = {
   meals: 'success',
   profile: 'success',
   profileDetails: {
-    personalInfo: 'success',
-    mealPreferences: 'success',
+    allergensAndDiets: 'success',
     notifications: 'success',
-    helpCenter: 'success',
-    about: 'success',
+    payment: 'success',
+    helpFaq: 'success',
+    termsOfUse: 'success',
   },
 };
 

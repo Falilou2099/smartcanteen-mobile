@@ -5,11 +5,11 @@ import type { MealFilterCategory } from '../types/domain';
 
 export type ProfileStackParamList = {
   [appRoutes.profile.home]: undefined;
-  [appRoutes.profile.personalInfo]: undefined;
-  [appRoutes.profile.mealPreferences]: undefined;
+  [appRoutes.profile.allergensAndDiets]: undefined;
   [appRoutes.profile.notifications]: undefined;
-  [appRoutes.profile.helpCenter]: undefined;
-  [appRoutes.profile.about]: undefined;
+  [appRoutes.profile.payment]: undefined;
+  [appRoutes.profile.helpFaq]: undefined;
+  [appRoutes.profile.termsOfUse]: undefined;
 };
 
 export type MainTabParamList = {

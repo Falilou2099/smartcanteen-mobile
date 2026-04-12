@@ -7,10 +7,10 @@ export const appRoutes = {
   },
   profile: {
     home: 'ProfileHome',
-    personalInfo: 'PersonalInfo',
-    mealPreferences: 'MealPreferences',
+    allergensAndDiets: 'AllergensAndDiets',
     notifications: 'Notifications',
-    helpCenter: 'HelpCenter',
-    about: 'About',
+    payment: 'Payment',
+    helpFaq: 'HelpFaq',
+    termsOfUse: 'TermsOfUse',
   },
 } as const;

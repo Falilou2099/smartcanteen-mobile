@@ -88,11 +88,11 @@ function createAsyncEmptyState<T>(currentData: T | null): AsyncState<T> {
 
 function createInitialProfileScreenStates(): ProfileScreenStateMap {
   return {
-    personalInfo: { status: 'idle', data: null, error: null },
-    mealPreferences: { status: 'idle', data: null, error: null },
+    allergensAndDiets: { status: 'idle', data: null, error: null },
     notifications: { status: 'idle', data: null, error: null },
-    helpCenter: { status: 'idle', data: null, error: null },
-    about: { status: 'idle', data: null, error: null },
+    payment: { status: 'idle', data: null, error: null },
+    helpFaq: { status: 'idle', data: null, error: null },
+    termsOfUse: { status: 'idle', data: null, error: null },
   };
 }
 

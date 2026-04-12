@@ -146,7 +146,7 @@ describe('mockApi', () => {
     profile.fullName = 'Mutated Name';
     profile.stats[0].value = '999';
 
-    const profileDetailRequest = getProfileScreenData('personalInfo');
+    const profileDetailRequest = getProfileScreenData('allergensAndDiets');
 
     await flushMockApiDelay();
 
@@ -154,7 +154,7 @@ describe('mockApi', () => {
     profileDetail.sections[0].items[0].value = 'Mutated Detail';
 
     const freshProfileRequest = getProfile();
-    const freshProfileDetailRequest = getProfileScreenData('personalInfo');
+    const freshProfileDetailRequest = getProfileScreenData('allergensAndDiets');
 
     await flushMockApiDelay();
 
@@ -162,8 +162,8 @@ describe('mockApi', () => {
     const freshProfileDetail = await freshProfileDetailRequest;
 
     expect(freshProfile.fullName).toBe('Jeanne Diallo');
-    expect(freshProfile.stats[0]?.value).toBe('128');
-    expect(freshProfileDetail.sections[0]?.items[0]?.value).toBe('Jeanne Diallo');
+    expect(freshProfile.stats[0]?.value).toBe('47');
+    expect(freshProfileDetail.sections[0]?.items[0]?.value).toBe('Végétarien');
   });
 
   it('rejects a profile detail lookup when the targeted profile detail screen is in error mode', async () => {

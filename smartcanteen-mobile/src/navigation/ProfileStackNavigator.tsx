@@ -1,5 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import { profileRouteTitles } from '../data';
 import { ProfileDetailScreen } from '../screens/profile/ProfileDetailScreen';
 import { ProfileHomeScreen } from '../screens/profile/ProfileHomeScreen';
 import { colors, typography } from '../theme';
@@ -29,36 +30,34 @@ export function ProfileStackNavigator() {
       <Stack.Screen
         name={appRoutes.profile.home}
         component={ProfileHomeScreen}
-        options={{ title: 'Votre profil' }}
+        options={{ title: profileRouteTitles[appRoutes.profile.home] }}
       />
       <Stack.Screen
-        name={appRoutes.profile.personalInfo}
+        name={appRoutes.profile.allergensAndDiets}
         children={() => (
-          <ProfileDetailScreen screenKey="personalInfo" />
+          <ProfileDetailScreen screenKey="allergensAndDiets" />
         )}
-        options={{ title: 'Informations' }}
-      />
-      <Stack.Screen
-        name={appRoutes.profile.mealPreferences}
-        children={() => (
-          <ProfileDetailScreen screenKey="mealPreferences" />
-        )}
-        options={{ title: 'Préférences' }}
+        options={{ title: profileRouteTitles[appRoutes.profile.allergensAndDiets] }}
       />
       <Stack.Screen
         name={appRoutes.profile.notifications}
         children={() => <ProfileDetailScreen screenKey="notifications" />}
-        options={{ title: 'Notifications' }}
+        options={{ title: profileRouteTitles[appRoutes.profile.notifications] }}
       />
       <Stack.Screen
-        name={appRoutes.profile.helpCenter}
-        children={() => <ProfileDetailScreen screenKey="helpCenter" />}
-        options={{ title: 'Aide' }}
+        name={appRoutes.profile.payment}
+        children={() => <ProfileDetailScreen screenKey="payment" />}
+        options={{ title: profileRouteTitles[appRoutes.profile.payment] }}
       />
       <Stack.Screen
-        name={appRoutes.profile.about}
-        children={() => <ProfileDetailScreen screenKey="about" />}
-        options={{ title: 'À propos' }}
+        name={appRoutes.profile.helpFaq}
+        children={() => <ProfileDetailScreen screenKey="helpFaq" />}
+        options={{ title: profileRouteTitles[appRoutes.profile.helpFaq] }}
+      />
+      <Stack.Screen
+        name={appRoutes.profile.termsOfUse}
+        children={() => <ProfileDetailScreen screenKey="termsOfUse" />}
+        options={{ title: profileRouteTitles[appRoutes.profile.termsOfUse] }}
       />
     </Stack.Navigator>
   );

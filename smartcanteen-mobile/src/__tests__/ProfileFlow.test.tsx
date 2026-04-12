@@ -1,0 +1,168 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Alert } from 'react-native';
+import { useFonts } from 'expo-font';
+
+import AppShell from '../AppShell';
+import { appScenarioFlags } from '../data/mock-data';
+import { MOCK_API_DELAY_MS, resetMockApiState } from '../services/mockApi';
+
+jest.mock('expo-font', () => ({
+  useFonts: jest.fn(),
+}));
+
+const mockedUseFonts = useFonts as jest.MockedFunction<typeof useFonts>;
+const defaultScenarioFlags = JSON.parse(JSON.stringify(appScenarioFlags));
+
+async function flushMockApiDelay() {
+  await act(async () => {
+    jest.advanceTimersByTime(MOCK_API_DELAY_MS);
+    await Promise.resolve();
+  });
+}
+
+describe('SmartCanteen profile flow', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    mockedUseFonts.mockReset();
+    mockedUseFonts.mockReturnValue([true, null]);
+    resetMockApiState();
+    Object.assign(appScenarioFlags, JSON.parse(JSON.stringify(defaultScenarioFlags)));
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('renders the profile home success state with stats, menu items, and logout action', async () => {
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+
+    expect(await screen.findByText('Jeanne Diallo')).toBeTruthy();
+    expect(screen.getByText('Repas ce mois')).toBeTruthy();
+    expect(screen.getByText('Présence')).toBeTruthy();
+    expect(screen.getByText('Repas sauvés')).toBeTruthy();
+    expect(screen.getByText('Allergènes & régimes')).toBeTruthy();
+    expect(screen.getByText('Notifications')).toBeTruthy();
+    expect(screen.getByText('Paiement')).toBeTruthy();
+    expect(screen.getByText('Aide & FAQ')).toBeTruthy();
+    expect(screen.getByText("Conditions d'utilisation")).toBeTruthy();
+    expect(screen.getByText('Se déconnecter')).toBeTruthy();
+  });
+
+  it('shows the profile home loading state before the shared profile data hydrates', async () => {
+    render(<AppShell />);
+
+    fireEvent.press(await screen.findByText('Profil'));
+
+    expect(screen.getByText('Chargement de votre profil')).toBeTruthy();
+  });
+
+  it('shows the profile home empty state when the scenario flag demands it', async () => {
+    appScenarioFlags.profile = 'empty';
+
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+
+    expect(await screen.findByText('Aucun profil disponible')).toBeTruthy();
+    expect(screen.getByText('Réessayer')).toBeTruthy();
+  });
+
+  it('shows the profile home error state when the scenario flag demands it', async () => {
+    appScenarioFlags.profile = 'error';
+
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+
+    expect(await screen.findByText('Impossible de charger le profil')).toBeTruthy();
+    expect(screen.getByText('Réessayer')).toBeTruthy();
+  });
+
+  it.each([
+    ['Allergènes & régimes', 'Allergies déclarées'],
+    ['Notifications', 'Choisissez comment SmartCanteen vous contacte.'],
+    ['Paiement', 'Portefeuille SmartCanteen'],
+    ['Aide & FAQ', 'support@smartcanteen.test'],
+    ["Conditions d'utilisation", 'Confidentialité'],
+  ])('navigates from the profile home screen to %s', async (menuLabel, detailContent) => {
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText(menuLabel));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText(detailContent)).toBeTruthy();
+  });
+
+  it('shows the detail loading state before a profile screen hydrates', async () => {
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Notifications'));
+
+    expect(screen.getByText('Chargement de la rubrique')).toBeTruthy();
+  });
+
+  it('shows the detail empty state through the shared async layer', async () => {
+    appScenarioFlags.profileDetails.notifications = 'empty';
+
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Notifications'));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Aucun réglage disponible')).toBeTruthy();
+    expect(screen.getByText('Réessayer')).toBeTruthy();
+  });
+
+  it('shows the detail error state through the shared async layer', async () => {
+    appScenarioFlags.profileDetails.notifications = 'error';
+
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Notifications'));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Impossible de charger cette rubrique')).toBeTruthy();
+    expect(screen.getByText('Réessayer')).toBeTruthy();
+  });
+
+  it('opens the simulated logout confirmation path', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Se déconnecter'));
+
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Se déconnecter ?',
+      'Cette maquette ne ferme pas vraiment la session.',
+      expect.any(Array),
+    );
+  });
+});

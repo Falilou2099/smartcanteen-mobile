@@ -52,9 +52,9 @@ describe('App shell', () => {
     render(<AppShell />);
 
     fireEvent.press(await screen.findByText('Profil'));
-    fireEvent.press(await screen.findByText('Informations personnelles'));
+    fireEvent.press(await screen.findByText('Allergènes & régimes'));
 
-    expect(await screen.findByText('Détails du compte, de l\'identité et des coordonnées.')).toBeTruthy();
+    expect(await screen.findByText('Allergies déclarées')).toBeTruthy();
   });
 
   it('opens another reachable profile placeholder route from the menu', async () => {
@@ -63,8 +63,8 @@ describe('App shell', () => {
     render(<AppShell />);
 
     fireEvent.press(await screen.findByText('Profil'));
-    fireEvent.press(await screen.findByText('À propos'));
+    fireEvent.press(await screen.findByText("Conditions d'utilisation"));
 
-    expect(await screen.findByText("Informations produit et version de l'application.")).toBeTruthy();
+    expect(await screen.findByText('Confidentialité')).toBeTruthy();
   });
 });

@@ -105,6 +105,7 @@ export type UserProfile = {
   initials: string;
   roleLabel: string;
   company: string;
+  subtitle: string;
   email: string;
   phone: string;
   mealPreferencesSummary: string;
@@ -156,11 +157,11 @@ export type ProfileDetailSection = {
 };
 
 export type ProfileScreenKey =
-  | 'personalInfo'
-  | 'mealPreferences'
+  | 'allergensAndDiets'
   | 'notifications'
-  | 'helpCenter'
-  | 'about';
+  | 'payment'
+  | 'helpFaq'
+  | 'termsOfUse';
 
 export type ProfileScreenData = {
   key: ProfileScreenKey;

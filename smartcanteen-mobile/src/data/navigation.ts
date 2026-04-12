@@ -8,30 +8,65 @@ export const mainTabLabels = {
   profile: 'Profil',
 } as const;
 
-export const profileMenuItems = [
+export const profileMenuSections = [
   {
-    label: profileScreenDataMap.personalInfo.title,
-    route: appRoutes.profile.personalInfo,
-    description: profileScreenDataMap.personalInfo.description,
+    id: 'preferences',
+    items: [
+      {
+        key: 'allergensAndDiets',
+        label: profileScreenDataMap.allergensAndDiets.title,
+        route: appRoutes.profile.allergensAndDiets,
+        description: profileScreenDataMap.allergensAndDiets.description,
+        badge: 'Sans gluten',
+        glyph: '●',
+        tone: 'amber',
+      },
+      {
+        key: 'notifications',
+        label: profileScreenDataMap.notifications.title,
+        route: appRoutes.profile.notifications,
+        description: profileScreenDataMap.notifications.description,
+        glyph: '◌',
+        tone: 'blue',
+      },
+      {
+        key: 'payment',
+        label: profileScreenDataMap.payment.title,
+        route: appRoutes.profile.payment,
+        description: profileScreenDataMap.payment.description,
+        glyph: '■',
+        tone: 'brand',
+      },
+    ],
   },
   {
-    label: profileScreenDataMap.mealPreferences.title,
-    route: appRoutes.profile.mealPreferences,
-    description: profileScreenDataMap.mealPreferences.description,
-  },
-  {
-    label: profileScreenDataMap.notifications.title,
-    route: appRoutes.profile.notifications,
-    description: profileScreenDataMap.notifications.description,
-  },
-  {
-    label: profileScreenDataMap.helpCenter.title,
-    route: appRoutes.profile.helpCenter,
-    description: profileScreenDataMap.helpCenter.description,
-  },
-  {
-    label: profileScreenDataMap.about.title,
-    route: appRoutes.profile.about,
-    description: profileScreenDataMap.about.description,
+    id: 'support',
+    items: [
+      {
+        key: 'helpFaq',
+        label: profileScreenDataMap.helpFaq.title,
+        route: appRoutes.profile.helpFaq,
+        description: profileScreenDataMap.helpFaq.description,
+        glyph: '?',
+        tone: 'slate',
+      },
+      {
+        key: 'termsOfUse',
+        label: profileScreenDataMap.termsOfUse.title,
+        route: appRoutes.profile.termsOfUse,
+        description: profileScreenDataMap.termsOfUse.description,
+        glyph: '≡',
+        tone: 'slate',
+      },
+    ],
   },
 ] as const;
+
+export const profileRouteTitles = {
+  [appRoutes.profile.home]: 'Profil',
+  [appRoutes.profile.allergensAndDiets]: profileScreenDataMap.allergensAndDiets.title,
+  [appRoutes.profile.notifications]: profileScreenDataMap.notifications.title,
+  [appRoutes.profile.payment]: profileScreenDataMap.payment.title,
+  [appRoutes.profile.helpFaq]: profileScreenDataMap.helpFaq.title,
+  [appRoutes.profile.termsOfUse]: profileScreenDataMap.termsOfUse.title,
+} as const;
