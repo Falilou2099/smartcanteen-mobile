@@ -110,6 +110,14 @@ describe('SmartCanteen main user flow', () => {
     await flushMockApiDelay();
 
     expect(await screen.findByText('Réservation confirmée')).toBeTruthy();
+    expect(screen.getByTestId('success-overlay')).toHaveStyle({
+      flex: 1,
+      width: '100%',
+    });
+    expect(screen.getByTestId('success-panel')).toHaveStyle({
+      flex: 1,
+      justifyContent: 'center',
+    });
     expect(screen.getByTestId('success-detail-meal')).toHaveTextContent(mealOptions[0].name);
     expect(screen.getByTestId('success-detail-slot')).toHaveTextContent(reservationSlots[0].label);
     expect(screen.getByText('Voir mes repas')).toBeTruthy();
