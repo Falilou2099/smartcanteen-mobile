@@ -3,11 +3,11 @@ import { useNavigation, type NavigationProp } from '@react-navigation/native';
 
 import { EmptyState, ErrorState, LoadingState } from '../../components';
 import { useAppContext } from '../../context';
+import { hasHomeSummaryContent } from '../../data';
 import { appRoutes } from '../../services';
 import { colors, radii, shadows, spacing, typography } from '../../theme';
 import type { MainTabParamList, Reservation } from '../../types';
-import { MainScreenHeader } from '../components/MainScreenHeader';
-import { MainScreenLayout } from '../components/MainScreenLayout';
+import { MainScreenScaffold } from '../components/MainScreenScaffold';
 
 function formatReservationMeta(reservation: Reservation) {
   return `${reservation.day.weekdayLabel} ${reservation.day.dayOfMonth} ${reservation.day.monthLabel} · ${reservation.slot.label}`;
@@ -27,16 +27,15 @@ export function HomeScreen() {
   const avatarLabel = profileState.data?.initials ?? 'SC';
 
   return (
-    <MainScreenLayout>
-      <MainScreenHeader
-        avatarLabel={avatarLabel}
-        hasNotificationDot={hasUnreadMeals}
-        showNotificationButton
-        subtitle={subtitle}
-        title={greeting}
-      />
+    <MainScreenScaffold
+      avatarLabel={avatarLabel}
+      hasNotificationDot={hasUnreadMeals}
+      showNotificationButton
+      subtitle={subtitle}
+      title={greeting}
+    >
       <HomeStateBody onReservePress={handleReservePress} onRetry={loadHomeSummary} />
-    </MainScreenLayout>
+    </MainScreenScaffold>
   );
 }
 
@@ -70,7 +69,11 @@ function HomeStateBody({ onReservePress, onRetry }: HomeStateBodyProps) {
     );
   }
 
-  if (homeSummaryState.status === 'empty' || !homeSummaryState.data || !homeSummaryState.data.nextReservation) {
+  if (
+    homeSummaryState.status === 'empty' ||
+    !homeSummaryState.data ||
+    !hasHomeSummaryContent(homeSummaryState.data)
+  ) {
     return (
       <EmptyState
         title="Aucune réservation pour le moment"
@@ -82,11 +85,7 @@ function HomeStateBody({ onReservePress, onRetry }: HomeStateBodyProps) {
   }
 
   const summary = homeSummaryState.data;
-  const nextReservation = summary.nextReservation;
-
-  if (!nextReservation) {
-    return null;
-  }
+  const nextReservation = summary.nextReservation as Reservation;
 
   const impactStats = summary.impactStats.slice(1, 3);
 

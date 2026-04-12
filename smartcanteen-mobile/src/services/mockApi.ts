@@ -201,8 +201,8 @@ export function getHomeSummary(): Promise<HomeSummary> {
 
 export function getReservationOptions(): Promise<ReservationOptionsData> {
   return withScenario(
-    appScenarioFlags.reserve,
-    'reserve',
+    appScenarioFlags.reserveOptions,
+    'reserveOptions',
     () => cloneReservationOptions(reservationOptions),
     () => ({
       days: [],
@@ -228,8 +228,8 @@ export function getMeals(filter: MealFilter): Promise<Reservation[]> {
 
 export function submitReservation(input: SubmitReservationInput): Promise<Reservation> {
   return withScenario(
-    appScenarioFlags.reserve,
-    'reserve',
+    appScenarioFlags.reserveSubmission,
+    'reserveSubmission',
     () => {
       const createdReservation = createReservationFromInput(input);
 
@@ -238,7 +238,7 @@ export function submitReservation(input: SubmitReservationInput): Promise<Reserv
       return cloneReservation(createdReservation);
     },
     () => {
-      throw new Error('No reservation options available');
+      throw new Error('No reservation could be created');
     },
   );
 }

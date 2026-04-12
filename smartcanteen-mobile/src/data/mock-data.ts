@@ -406,7 +406,8 @@ export const profileScreenDataMap: Record<ProfileScreenKey, ProfileScreenData> =
 
 export const appScenarioFlags: AppScenarioFlags = {
   home: 'success',
-  reserve: 'success',
+  reserveOptions: 'success',
+  reserveSubmission: 'success',
   meals: 'success',
   profile: 'success',
   profileDetails: {
@@ -492,6 +493,10 @@ export function buildHomeSummary(reservations: Reservation[]): HomeSummary {
     infoBanner: homeInfoBanner,
     quickTip: 'Pensez au retrait de 12h30: c est le premier a se remplir.',
   };
+}
+
+export function hasHomeSummaryContent(summary: HomeSummary) {
+  return summary.nextReservation !== null;
 }
 
 export function buildProfileData(scenario: AppScenarioFlags['profile']) {

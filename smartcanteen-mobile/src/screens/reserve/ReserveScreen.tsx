@@ -14,9 +14,8 @@ import {
 import { useAppContext } from '../../context';
 import { appRoutes } from '../../services';
 import { colors, radii, shadows, spacing, typography } from '../../theme';
-import type { MainTabParamList, Reservation, ReservationOptionsData } from '../../types';
-import { MainScreenHeader } from '../components/MainScreenHeader';
-import { MainScreenLayout } from '../components/MainScreenLayout';
+import type { MainTabParamList, Reservation } from '../../types';
+import { MainScreenScaffold } from '../components/MainScreenScaffold';
 import { ReservationSuccessModal } from '../components/ReservationSuccessModal';
 
 function ensureSelection(currentValue: string | null, items: { id: string }[]) {
@@ -79,19 +78,22 @@ export function ReserveScreen() {
   }
 
   function handleCloseSuccessModal() {
+    const revealToken = confirmedReservation?.id;
     setConfirmedReservation(null);
-    navigation.navigate(appRoutes.tabs.meals);
+    navigation.navigate(appRoutes.tabs.meals, {
+      revealFilter: 'upcoming',
+      revealToken,
+    });
   }
 
   const avatarLabel = profileState.data?.initials ?? 'SC';
 
   return (
-    <MainScreenLayout>
-      <MainScreenHeader
-        avatarLabel={avatarLabel}
-        subtitle="Choisissez votre jour, créneau et menu"
-        title="Réserver un repas"
-      />
+    <MainScreenScaffold
+      avatarLabel={avatarLabel}
+      subtitle="Choisissez votre jour, créneau et menu"
+      title="Réserver un repas"
+    >
       <ReserveStateBody
         isSubmitting={isSubmitting}
         onConfirm={handleConfirmReservation}
@@ -108,7 +110,7 @@ export function ReserveScreen() {
         reservation={confirmedReservation}
         onClose={handleCloseSuccessModal}
       />
-    </MainScreenLayout>
+    </MainScreenScaffold>
   );
 }
 

@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useIsFocused } from '@react-navigation/native';
+import {
+  useIsFocused,
+  useNavigation,
+  useRoute,
+  type NavigationProp,
+  type RouteProp,
+} from '@react-navigation/native';
 
 import { EmptyState, ErrorState, FilterChip, LoadingState, ReservationCard } from '../../components';
 import { useAppContext } from '../../context';
+import { appRoutes } from '../../services';
 import { spacing } from '../../theme';
-import type { MealFilterCategory, Reservation } from '../../types';
-import { MainScreenHeader } from '../components/MainScreenHeader';
-import { MainScreenLayout } from '../components/MainScreenLayout';
+import type { MainTabParamList, MealFilterCategory, Reservation } from '../../types';
+import { MainScreenScaffold } from '../components/MainScreenScaffold';
 
 const mealFilters: Array<{ label: string; category: MealFilterCategory }> = [
   { label: 'Tous', category: 'all' },
@@ -18,6 +24,8 @@ const mealFilters: Array<{ label: string; category: MealFilterCategory }> = [
 
 export function MealsScreen() {
   const isFocused = useIsFocused();
+  const navigation = useNavigation<NavigationProp<MainTabParamList>>();
+  const route = useRoute<RouteProp<MainTabParamList, typeof appRoutes.tabs.meals>>();
   const { clearUnreadMeals, hasUnreadMeals, loadMeals, mealsState, getFilteredReservations, profileState } =
     useAppContext();
   const [selectedFilter, setSelectedFilter] = useState<MealFilterCategory>('all');
@@ -28,15 +36,26 @@ export function MealsScreen() {
     }
   }, [clearUnreadMeals, hasUnreadMeals, isFocused]);
 
+  useEffect(() => {
+    if (!isFocused || !route.params?.revealToken) {
+      return;
+    }
+
+    setSelectedFilter(route.params.revealFilter ?? 'upcoming');
+    navigation.setParams({
+      revealFilter: undefined,
+      revealToken: undefined,
+    });
+  }, [isFocused, navigation, route.params?.revealFilter, route.params?.revealToken]);
+
   const avatarLabel = profileState.data?.initials ?? 'SC';
 
   return (
-    <MainScreenLayout>
-      <MainScreenHeader
-        avatarLabel={avatarLabel}
-        subtitle="Historique et réservations à venir"
-        title="Mes repas"
-      />
+    <MainScreenScaffold
+      avatarLabel={avatarLabel}
+      subtitle="Historique et réservations à venir"
+      title="Mes repas"
+    >
       {mealsState.status === 'loading' && !mealsState.data ? (
         <LoadingState
           title="Chargement de vos repas"
@@ -63,7 +82,7 @@ export function MealsScreen() {
           setSelectedFilter={setSelectedFilter}
         />
       )}
-    </MainScreenLayout>
+    </MainScreenScaffold>
   );
 }
 

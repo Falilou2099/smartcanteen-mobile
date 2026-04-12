@@ -190,7 +190,8 @@ export type SubmitReservationInput = {
 
 export type AppScenarioFlags = {
   home: ScreenScenario;
-  reserve: ScreenScenario;
+  reserveOptions: ScreenScenario;
+  reserveSubmission: ScreenScenario;
   meals: ScreenScenario;
   profile: ScreenScenario;
   profileDetails: Record<ProfileScreenKey, ScreenScenario>;

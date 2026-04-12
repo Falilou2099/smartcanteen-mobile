@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { createContext, useContext, useEffect, useState } from 'react';
 
-import { filterReservations } from '../data/mock-data';
+import { filterReservations, hasHomeSummaryContent } from '../data/mock-data';
 import {
   clearUnreadReservations,
   getCurrentHomeSummarySnapshot,
@@ -150,10 +150,9 @@ export function AppProvider({ children }: AppProviderProps) {
 
     try {
       const nextHomeSummary = await getHomeSummary();
-      const nextState =
-        nextHomeSummary.nextReservation || nextHomeSummary.impactStats.length > 0
-          ? createAsyncSuccessState(nextHomeSummary)
-          : createAsyncEmptyState(nextHomeSummary);
+      const nextState = hasHomeSummaryContent(nextHomeSummary)
+        ? createAsyncSuccessState(nextHomeSummary)
+        : createAsyncEmptyState(nextHomeSummary);
 
       setHomeSummaryState(nextState);
       return nextHomeSummary;
@@ -246,7 +245,6 @@ export function AppProvider({ children }: AppProviderProps) {
 
       return createdReservation;
     } catch (error) {
-      setReservationOptionsState((current) => createAsyncErrorState(error, current.data));
       return null;
     }
   }
