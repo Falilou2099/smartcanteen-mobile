@@ -1,7 +1,8 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
+import { TabBarIcon } from '../components';
 import { useMealsIndicator } from '../hooks';
-import { PlaceholderScreen } from '../screens/PlaceholderScreen';
+import { HomeScreen, MealsScreen, ReserveScreen } from '../screens';
 import { colors, spacing, typography } from '../theme';
 import { appRoutes } from '../services';
 import { mainTabLabels } from '../data';
@@ -11,7 +12,7 @@ import type { MainTabParamList } from '../types/navigation';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export function MainTabsNavigator() {
-  const { unreadReservationsCount } = useMealsIndicator();
+  const { hasUnreadMeals } = useMealsIndicator();
 
   return (
     <Tab.Navigator
@@ -21,14 +22,14 @@ export function MainTabsNavigator() {
         tabBarInactiveTintColor: colors.slate[500],
         tabBarLabelStyle: {
           fontFamily: typography.fontFamilies.medium,
-          fontSize: 12,
+          fontSize: 11,
           marginBottom: spacing[1],
         },
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.slate[200],
           borderTopWidth: 1,
-          height: 64,
+          height: 72,
           paddingTop: spacing[2],
           paddingBottom: spacing[1],
           shadowColor: colors.slate[900],
@@ -41,46 +42,48 @@ export function MainTabsNavigator() {
     >
       <Tab.Screen
         name={appRoutes.tabs.home}
-        children={() => (
-          <PlaceholderScreen
-            title="Bienvenue sur SmartCanteen"
-            description="La base de navigation est prête pour les parcours repas."
-          />
-        )}
-        options={{ tabBarLabel: mainTabLabels.home }}
+        component={HomeScreen}
+        options={{
+          tabBarLabel: mainTabLabels.home,
+          tabBarIcon: ({ color, focused }) => (
+            <TabBarIcon color={color} focused={focused} name="home" />
+          ),
+        }}
       />
       <Tab.Screen
         name={appRoutes.tabs.reserve}
-        children={() => (
-          <PlaceholderScreen
-            title="Réservations"
-            description="Les parcours de réservation seront branchés ici."
-          />
-        )}
-        options={{ tabBarLabel: mainTabLabels.reserve }}
+        component={ReserveScreen}
+        options={{
+          tabBarLabel: mainTabLabels.reserve,
+          tabBarIcon: ({ color, focused }) => (
+            <TabBarIcon color={color} focused={focused} name="reserve" />
+          ),
+        }}
       />
       <Tab.Screen
         name={appRoutes.tabs.meals}
-        children={() => (
-          <PlaceholderScreen
-            title="Historique des repas"
-            description="Historique, commandes et suivi des repas."
-          />
-        )}
+        component={MealsScreen}
         options={{
           tabBarLabel: mainTabLabels.meals,
-          tabBarBadge: unreadReservationsCount > 0 ? unreadReservationsCount : undefined,
-          tabBarBadgeStyle: {
-            backgroundColor: colors.red[400],
-            color: colors.surface,
-            fontFamily: typography.fontFamilies.medium,
-          },
+          tabBarIcon: ({ color, focused }) => (
+            <TabBarIcon
+              color={color}
+              focused={focused}
+              name="meals"
+              showDot={hasUnreadMeals && !focused}
+            />
+          ),
         }}
       />
       <Tab.Screen
         name={appRoutes.tabs.profile}
         component={ProfileStackNavigator}
-        options={{ tabBarLabel: mainTabLabels.profile }}
+        options={{
+          tabBarLabel: mainTabLabels.profile,
+          tabBarIcon: ({ color, focused }) => (
+            <TabBarIcon color={color} focused={focused} name="profile" />
+          ),
+        }}
       />
     </Tab.Navigator>
   );

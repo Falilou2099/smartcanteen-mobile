@@ -13,7 +13,9 @@ export function DayChip({ day, selected = false, onPress }: DayChipProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ selected }}
       onPress={onPress}
+      testID={`day-chip-${day.id}`}
       style={[styles.chip, selected && styles.chipSelected]}
     >
       <Text style={[styles.weekday, selected && styles.textSelected]}>{day.shortWeekdayLabel}</Text>

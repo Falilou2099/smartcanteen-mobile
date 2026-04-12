@@ -8,9 +8,9 @@ type ReservationCardProps = {
 };
 
 const statusLabels = {
-  upcoming: 'A venir',
-  completed: 'Passe',
-  cancelled: 'Annule',
+  upcoming: 'Confirmé',
+  completed: 'Terminé',
+  cancelled: 'Annulé',
 } as const;
 
 const statusStyles = {
@@ -40,7 +40,7 @@ export function ReservationCard({ reservation }: ReservationCardProps) {
           </View>
         </View>
         <Text style={styles.meta}>
-          {reservation.day.weekdayLabel} {reservation.day.dayOfMonth} {reservation.day.monthLabel} -{' '}
+          {reservation.day.weekdayLabel} {reservation.day.dayOfMonth} {reservation.day.monthLabel} ·{' '}
           {reservation.slot.label}
         </Text>
         <Text style={styles.meta}>Code retrait: {reservation.pickupCode}</Text>
@@ -61,6 +61,7 @@ const styles = StyleSheet.create({
   },
   cardUnread: {
     borderColor: colors.brand[600],
+    backgroundColor: colors.brand[50],
   },
   emojiWrap: {
     width: 52,

@@ -13,7 +13,9 @@ export function SlotChip({ slot, selected = false, onPress }: SlotChipProps) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ selected }}
       onPress={onPress}
+      testID={`slot-chip-${slot.id}`}
       style={[styles.chip, selected && styles.selected]}
     >
       <Text style={[styles.label, selected && styles.selectedLabel]}>{slot.label}</Text>

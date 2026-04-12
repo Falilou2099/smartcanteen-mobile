@@ -1,4 +1,5 @@
 export * from './AppHeader';
+export * from './AppIcons';
 export * from './AsyncStates';
 export * from './AvatarBadge';
 export * from './AppLoadingScreen';

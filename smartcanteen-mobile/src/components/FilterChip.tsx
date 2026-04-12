@@ -12,6 +12,7 @@ export function FilterChip({ label, selected = false, onPress }: FilterChipProps
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.chip, selected && styles.selected]}
     >

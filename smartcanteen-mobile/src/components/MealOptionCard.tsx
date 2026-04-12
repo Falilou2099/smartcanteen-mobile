@@ -20,7 +20,9 @@ export function MealOptionCard({ meal, selected = false, onPress }: MealOptionCa
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ selected }}
       onPress={onPress}
+      testID={`meal-option-${meal.id}`}
       style={[styles.card, selected && styles.cardSelected]}
     >
       <View style={styles.emojiWrap}>
@@ -44,6 +46,7 @@ export function MealOptionCard({ meal, selected = false, onPress }: MealOptionCa
           ))}
         </View>
       </View>
+      {selected ? <View style={styles.selectionHalo} /> : null}
     </Pressable>
   );
 }
@@ -57,6 +60,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
     padding: spacing[4],
+    position: 'relative',
   },
   cardSelected: {
     borderColor: colors.brand[600],
@@ -91,6 +95,13 @@ const styles = StyleSheet.create({
   selectedMark: {
     ...typography.textStyles.label,
     color: colors.brand[700],
+  },
+  selectionHalo: {
+    position: 'absolute',
+    inset: 0,
+    borderRadius: radii.lg,
+    borderWidth: 2,
+    borderColor: colors.brand[100],
   },
   description: {
     ...typography.textStyles.body,
