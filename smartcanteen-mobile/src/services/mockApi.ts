@@ -78,12 +78,12 @@ function cloneProfile(profile: UserProfile): UserProfile {
   };
 }
 
-function cloneNotificationSettings(settings: NotificationSetting[] | undefined) {
-  return settings?.map((setting) => ({ ...setting }));
+function cloneNotificationSettings(settings: NotificationSetting[]) {
+  return settings.map((setting) => ({ ...setting }));
 }
 
-function clonePaymentMethods(methods: PaymentMethod[] | undefined) {
-  return methods?.map((method) => ({ ...method }));
+function clonePaymentMethods(methods: PaymentMethod[]) {
+  return methods.map((method) => ({ ...method }));
 }
 
 function cloneProfileSections(sections: ProfileDetailSection[]): ProfileDetailSection[] {
@@ -94,15 +94,43 @@ function cloneProfileSections(sections: ProfileDetailSection[]): ProfileDetailSe
 }
 
 function cloneProfileScreenData(screenData: ProfileScreenData): ProfileScreenData {
-  return {
-    ...screenData,
-    sections: cloneProfileSections(screenData.sections),
-    faqItems: screenData.faqItems?.map((item) => ({ ...item })),
-    legalSections: screenData.legalSections?.map((section) => ({ ...section })),
-    notificationSettings: cloneNotificationSettings(screenData.notificationSettings),
-    paymentMethods: clonePaymentMethods(screenData.paymentMethods),
-    callout: screenData.callout ? { ...screenData.callout } : undefined,
-  };
+  switch (screenData.key) {
+    case 'notifications':
+      return {
+        ...screenData,
+        sections: cloneProfileSections(screenData.sections),
+        callout: screenData.callout ? { ...screenData.callout } : undefined,
+        notificationSettings: cloneNotificationSettings(screenData.notificationSettings),
+      };
+    case 'payment':
+      return {
+        ...screenData,
+        sections: cloneProfileSections(screenData.sections),
+        callout: screenData.callout ? { ...screenData.callout } : undefined,
+        paymentMethods: clonePaymentMethods(screenData.paymentMethods),
+      };
+    case 'helpFaq':
+      return {
+        ...screenData,
+        sections: cloneProfileSections(screenData.sections),
+        callout: screenData.callout ? { ...screenData.callout } : undefined,
+        faqItems: screenData.faqItems.map((item) => ({ ...item })),
+      };
+    case 'termsOfUse':
+      return {
+        ...screenData,
+        sections: cloneProfileSections(screenData.sections),
+        callout: screenData.callout ? { ...screenData.callout } : undefined,
+        legalSections: screenData.legalSections.map((section) => ({ ...section })),
+      };
+    case 'allergensAndDiets':
+    default:
+      return {
+        ...screenData,
+        sections: cloneProfileSections(screenData.sections),
+        callout: screenData.callout ? { ...screenData.callout } : undefined,
+      };
+  }
 }
 
 function cloneReservationOptions(options: ReservationOptionsData): ReservationOptionsData {

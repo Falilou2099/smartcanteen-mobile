@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react';
 import { createContext, useContext, useEffect, useState } from 'react';
 
-import { filterReservations, hasHomeSummaryContent } from '../data/mock-data';
+import {
+  filterReservations,
+  hasHomeSummaryContent,
+  hasProfileContent,
+  hasProfileScreenContent,
+} from '../data/mock-data';
 import {
   clearUnreadReservations,
   getCurrentHomeSummarySnapshot,
@@ -185,10 +190,9 @@ export function AppProvider({ children }: AppProviderProps) {
 
     try {
       const nextProfile = await getProfile();
-      const nextState =
-        nextProfile.stats.length > 0
-          ? createAsyncSuccessState(nextProfile)
-          : createAsyncEmptyState(nextProfile);
+      const nextState = hasProfileContent(nextProfile)
+        ? createAsyncSuccessState(nextProfile)
+        : createAsyncEmptyState(nextProfile);
 
       setProfileState(nextState);
       return nextProfile;
@@ -206,14 +210,9 @@ export function AppProvider({ children }: AppProviderProps) {
 
     try {
       const nextScreenData = await getProfileScreenData(screenKey);
-      const nextState =
-        nextScreenData.sections.length > 0 ||
-        (nextScreenData.faqItems?.length ?? 0) > 0 ||
-        (nextScreenData.notificationSettings?.length ?? 0) > 0 ||
-        (nextScreenData.paymentMethods?.length ?? 0) > 0 ||
-        (nextScreenData.legalSections?.length ?? 0) > 0
-          ? createAsyncSuccessState(nextScreenData)
-          : createAsyncEmptyState(nextScreenData);
+      const nextState = hasProfileScreenContent(nextScreenData)
+        ? createAsyncSuccessState(nextScreenData)
+        : createAsyncEmptyState(nextScreenData);
 
       setProfileScreenStates((current) => ({
         ...current,

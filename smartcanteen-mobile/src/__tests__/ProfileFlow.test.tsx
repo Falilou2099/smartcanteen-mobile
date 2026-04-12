@@ -133,6 +133,29 @@ describe('SmartCanteen profile flow', () => {
     expect(screen.getByText('Réessayer')).toBeTruthy();
   });
 
+  it('retries from a detail empty state back to success', async () => {
+    appScenarioFlags.profileDetails.notifications = 'empty';
+
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Notifications'));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Aucun réglage disponible')).toBeTruthy();
+
+    appScenarioFlags.profileDetails.notifications = 'success';
+    fireEvent.press(screen.getByText('Réessayer'));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Réglages actifs')).toBeTruthy();
+    expect(screen.getByText('Ouverture des réservations')).toBeTruthy();
+  });
+
   it('shows the detail error state through the shared async layer', async () => {
     appScenarioFlags.profileDetails.notifications = 'error';
 
@@ -147,6 +170,94 @@ describe('SmartCanteen profile flow', () => {
 
     expect(await screen.findByText('Impossible de charger cette rubrique')).toBeTruthy();
     expect(screen.getByText('Réessayer')).toBeTruthy();
+  });
+
+  it('retries from a detail error state back to success', async () => {
+    appScenarioFlags.profileDetails.notifications = 'error';
+
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Notifications'));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Impossible de charger cette rubrique')).toBeTruthy();
+
+    appScenarioFlags.profileDetails.notifications = 'success';
+    fireEvent.press(screen.getByText('Réessayer'));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Réglages actifs')).toBeTruthy();
+    expect(screen.getByText('Récapitulatif hebdomadaire')).toBeTruthy();
+  });
+
+  it('toggles a notification setting locally on the notifications detail screen', async () => {
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Notifications'));
+
+    await flushMockApiDelay();
+
+    const weeklyDigestToggle = screen.getByTestId('notification-switch-notif-weekly-digest');
+
+    expect(weeklyDigestToggle).toHaveAccessibilityState({ checked: false });
+
+    fireEvent.press(weeklyDigestToggle);
+
+    expect(weeklyDigestToggle).toHaveAccessibilityState({ checked: true });
+  });
+
+  it('renders payment methods through the specialized payment renderer', async () => {
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Paiement'));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Moyens enregistrés')).toBeTruthy();
+    expect(screen.getByText('Visa •••• 0428')).toBeTruthy();
+    expect(screen.getByText('Badge •••• 3021')).toBeTruthy();
+    expect(screen.getByText('Principale')).toBeTruthy();
+  });
+
+  it('renders FAQ items through the specialized help renderer', async () => {
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText('Aide & FAQ'));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Questions fréquentes')).toBeTruthy();
+    expect(screen.getByText('Puis-je modifier une réservation après validation ?')).toBeTruthy();
+    expect(screen.getByText('Qui contacter pour un problème de paiement ?')).toBeTruthy();
+  });
+
+  it('renders legal sections through the specialized terms renderer', async () => {
+    render(<AppShell />);
+
+    await flushMockApiDelay();
+
+    fireEvent.press(await screen.findByText('Profil'));
+    fireEvent.press(screen.getByText("Conditions d'utilisation"));
+
+    await flushMockApiDelay();
+
+    expect(await screen.findByText('Mentions essentielles')).toBeTruthy();
+    expect(screen.getByText('Conditions de réservation')).toBeTruthy();
+    expect(screen.getByText('Responsabilité')).toBeTruthy();
   });
 
   it('opens the simulated logout confirmation path', async () => {

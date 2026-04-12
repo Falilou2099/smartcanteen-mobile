@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { NotificationSetting, ProfileScreenData } from '../../types';
+import type {
+  AllergensAndDietsScreenData,
+  HelpFaqScreenData,
+  NotificationSetting,
+  NotificationsScreenData,
+  PaymentScreenData,
+  ProfileScreenData,
+  TermsOfUseScreenData,
+} from '../../types';
 import { colors, radii, spacing, typography } from '../../theme';
 import { ProfilePill, ProfileSectionCard } from './components';
 
@@ -10,14 +18,6 @@ type ProfileDetailContentProps = {
 };
 
 export function ProfileDetailContent({ screenData }: ProfileDetailContentProps) {
-  const [notificationItems, setNotificationItems] = useState<NotificationSetting[]>(
-    screenData.notificationSettings ?? [],
-  );
-
-  useEffect(() => {
-    setNotificationItems(screenData.notificationSettings ?? []);
-  }, [screenData.notificationSettings]);
-
   return (
     <View style={styles.content}>
       <View style={styles.introCard}>
@@ -25,13 +25,7 @@ export function ProfileDetailContent({ screenData }: ProfileDetailContentProps) 
         <Text style={styles.introDescription}>{screenData.description}</Text>
       </View>
 
-      {screenData.key === 'allergensAndDiets' ? renderAllergensContent(screenData) : null}
-      {screenData.key === 'notifications'
-        ? renderNotificationsContent(screenData, notificationItems, setNotificationItems)
-        : null}
-      {screenData.key === 'payment' ? renderPaymentContent(screenData) : null}
-      {screenData.key === 'helpFaq' ? renderHelpFaqContent(screenData) : null}
-      {screenData.key === 'termsOfUse' ? renderTermsContent(screenData) : null}
+      <ScreenSpecificContent screenData={screenData} />
 
       {screenData.callout ? (
         <View style={[styles.callout, getCalloutStyle(screenData.callout.tone)]}>
@@ -43,7 +37,24 @@ export function ProfileDetailContent({ screenData }: ProfileDetailContentProps) 
   );
 }
 
-function renderAllergensContent(screenData: ProfileScreenData) {
+function ScreenSpecificContent({ screenData }: ProfileDetailContentProps) {
+  switch (screenData.key) {
+    case 'allergensAndDiets':
+      return <AllergensAndDietsContent screenData={screenData} />;
+    case 'notifications':
+      return <NotificationsContent screenData={screenData} />;
+    case 'payment':
+      return <PaymentContent screenData={screenData} />;
+    case 'helpFaq':
+      return <HelpFaqContent screenData={screenData} />;
+    case 'termsOfUse':
+      return <TermsOfUseContent screenData={screenData} />;
+    default:
+      return null;
+  }
+}
+
+function AllergensAndDietsContent({ screenData }: { screenData: AllergensAndDietsScreenData }) {
   return (
     <>
       {screenData.sections.map((section, index) => (
@@ -66,11 +77,13 @@ function renderAllergensContent(screenData: ProfileScreenData) {
   );
 }
 
-function renderNotificationsContent(
-  screenData: ProfileScreenData,
-  notificationItems: NotificationSetting[],
-  setNotificationItems: (value: NotificationSetting[]) => void,
-) {
+function NotificationsContent({ screenData }: { screenData: NotificationsScreenData }) {
+  const [notificationItems, setNotificationItems] = useState<NotificationSetting[]>(screenData.notificationSettings);
+
+  useEffect(() => {
+    setNotificationItems(screenData.notificationSettings);
+  }, [screenData.notificationSettings]);
+
   return (
     <>
       {screenData.sections.map((section) => (
@@ -90,11 +103,12 @@ function renderNotificationsContent(
         {notificationItems.map((setting) => (
           <Pressable
             key={setting.id}
+            testID={`notification-switch-${setting.id}`}
             accessibilityRole="switch"
             accessibilityState={{ checked: setting.enabled }}
             onPress={() => {
-              setNotificationItems(
-                notificationItems.map((entry) =>
+              setNotificationItems((currentItems) =>
+                currentItems.map((entry) =>
                   entry.id === setting.id ? { ...entry, enabled: !entry.enabled } : entry,
                 ),
               );
@@ -125,7 +139,7 @@ function renderNotificationsContent(
   );
 }
 
-function renderPaymentContent(screenData: ProfileScreenData) {
+function PaymentContent({ screenData }: { screenData: PaymentScreenData }) {
   return (
     <>
       {screenData.sections.map((section) => (
@@ -142,7 +156,7 @@ function renderPaymentContent(screenData: ProfileScreenData) {
         </ProfileSectionCard>
       ))}
       <ProfileSectionCard title="Moyens enregistrés" description="Cartes de démonstration visibles dans la maquette.">
-        {screenData.paymentMethods?.map((method) => (
+        {screenData.paymentMethods.map((method) => (
           <View key={method.id} style={styles.paymentCard}>
             <View style={styles.paymentHeader}>
               <Text style={styles.paymentBrand}>
@@ -159,7 +173,7 @@ function renderPaymentContent(screenData: ProfileScreenData) {
   );
 }
 
-function renderHelpFaqContent(screenData: ProfileScreenData) {
+function HelpFaqContent({ screenData }: { screenData: HelpFaqScreenData }) {
   return (
     <>
       {screenData.sections.map((section) => (
@@ -173,7 +187,7 @@ function renderHelpFaqContent(screenData: ProfileScreenData) {
         </ProfileSectionCard>
       ))}
       <ProfileSectionCard title="Questions fréquentes">
-        {screenData.faqItems?.map((item) => (
+        {screenData.faqItems.map((item) => (
           <View key={item.id} style={styles.faqItem}>
             <Text style={styles.faqQuestion}>{item.question}</Text>
             <Text style={styles.faqAnswer}>{item.answer}</Text>
@@ -184,7 +198,7 @@ function renderHelpFaqContent(screenData: ProfileScreenData) {
   );
 }
 
-function renderTermsContent(screenData: ProfileScreenData) {
+function TermsOfUseContent({ screenData }: { screenData: TermsOfUseScreenData }) {
   return (
     <>
       {screenData.sections.map((section) => (
@@ -198,7 +212,7 @@ function renderTermsContent(screenData: ProfileScreenData) {
         </ProfileSectionCard>
       ))}
       <ProfileSectionCard title="Mentions essentielles" description="Lecture locale dans une mise en page longue et lisible.">
-        {screenData.legalSections?.map((section) => (
+        {screenData.legalSections.map((section) => (
           <View key={section.id} style={styles.legalItem}>
             <Text style={styles.legalTitle}>{section.title}</Text>
             <Text style={styles.legalBody}>{section.body}</Text>

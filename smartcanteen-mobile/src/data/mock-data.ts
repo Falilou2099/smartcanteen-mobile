@@ -531,6 +531,30 @@ export function hasHomeSummaryContent(summary: HomeSummary) {
   return summary.nextReservation !== null;
 }
 
+export function hasProfileContent(profile: UserProfile) {
+  return profile.stats.length > 0;
+}
+
+export function hasProfileScreenContent(screenData: ProfileScreenData) {
+  if (screenData.sections.length > 0) {
+    return true;
+  }
+
+  switch (screenData.key) {
+    case 'notifications':
+      return screenData.notificationSettings.length > 0;
+    case 'payment':
+      return screenData.paymentMethods.length > 0;
+    case 'helpFaq':
+      return screenData.faqItems.length > 0;
+    case 'termsOfUse':
+      return screenData.legalSections.length > 0;
+    case 'allergensAndDiets':
+    default:
+      return false;
+  }
+}
+
 export function buildProfileData(scenario: AppScenarioFlags['profile']) {
   if (scenario === 'empty') {
     return {
@@ -550,14 +574,38 @@ export function buildProfileScreenData(
   const data = profileScreenDataMap[key];
 
   if (scenario === 'empty') {
-    return {
-      ...data,
-      sections: [],
-      faqItems: [],
-      legalSections: [],
-      notificationSettings: [],
-      paymentMethods: [],
-    };
+    switch (key) {
+      case 'notifications':
+        return {
+          ...data,
+          sections: [],
+          notificationSettings: [],
+        };
+      case 'payment':
+        return {
+          ...data,
+          sections: [],
+          paymentMethods: [],
+        };
+      case 'helpFaq':
+        return {
+          ...data,
+          sections: [],
+          faqItems: [],
+        };
+      case 'termsOfUse':
+        return {
+          ...data,
+          sections: [],
+          legalSections: [],
+        };
+      case 'allergensAndDiets':
+      default:
+        return {
+          ...data,
+          sections: [],
+        };
+    }
   }
 
   return data;

@@ -163,17 +163,44 @@ export type ProfileScreenKey =
   | 'helpFaq'
   | 'termsOfUse';
 
-export type ProfileScreenData = {
+type ProfileScreenBase = {
   key: ProfileScreenKey;
   title: string;
   description: string;
   sections: ProfileDetailSection[];
-  faqItems?: FAQItem[];
-  legalSections?: LegalSection[];
-  notificationSettings?: NotificationSetting[];
-  paymentMethods?: PaymentMethod[];
   callout?: InfoBanner;
 };
+
+export type AllergensAndDietsScreenData = ProfileScreenBase & {
+  key: 'allergensAndDiets';
+};
+
+export type NotificationsScreenData = ProfileScreenBase & {
+  key: 'notifications';
+  notificationSettings: NotificationSetting[];
+};
+
+export type PaymentScreenData = ProfileScreenBase & {
+  key: 'payment';
+  paymentMethods: PaymentMethod[];
+};
+
+export type HelpFaqScreenData = ProfileScreenBase & {
+  key: 'helpFaq';
+  faqItems: FAQItem[];
+};
+
+export type TermsOfUseScreenData = ProfileScreenBase & {
+  key: 'termsOfUse';
+  legalSections: LegalSection[];
+};
+
+export type ProfileScreenData =
+  | AllergensAndDietsScreenData
+  | NotificationsScreenData
+  | PaymentScreenData
+  | HelpFaqScreenData
+  | TermsOfUseScreenData;
 
 export type ReservationOptionsData = {
   days: ReservationDay[];
