@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { EmptyState, ErrorState, LoadingState, ScreenContainer } from '../../components';
@@ -13,6 +14,12 @@ export function ProfileDetailScreen({ screenKey }: ProfileDetailScreenProps) {
   const { loadProfileScreenData, profileScreenStates } = useAppContext();
   const screenState = profileScreenStates[screenKey];
   const screenData = screenState.data;
+
+  useEffect(() => {
+    if (screenState.status === 'idle') {
+      void loadProfileScreenData(screenKey);
+    }
+  }, [loadProfileScreenData, screenKey, screenState.status]);
 
   return (
     <ScreenContainer

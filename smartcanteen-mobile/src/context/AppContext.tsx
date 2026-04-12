@@ -1,19 +1,13 @@
 import type { ReactNode } from 'react';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
+import { filterReservations } from '../data/mock-data';
 import {
-  appScenarioFlags,
-  buildHomeSummary,
-  buildProfileData,
-  buildProfileScreenData,
-  filterReservations,
-  initialHomeSummary,
-  initialReservations,
-  profileScreenDataMap,
-  reservationOptions,
-} from '../data/mock-data';
-import {
+  clearUnreadReservations,
+  getCurrentHomeSummarySnapshot,
+  getCurrentReservationsSnapshot,
   getHomeSummary,
+  getMeals,
   getProfile,
   getProfileScreenData,
   getReservationOptions,
@@ -36,6 +30,7 @@ type ProfileScreenStateMap = Record<ProfileScreenKey, AsyncState<ProfileScreenDa
 type AppContextValue = {
   appName: string;
   reservations: Reservation[];
+  mealsState: AsyncState<Reservation[]>;
   reservationOptionsState: AsyncState<ReservationOptionsData>;
   homeSummaryState: AsyncState<HomeSummary>;
   profileState: AsyncState<UserProfile>;
@@ -43,14 +38,21 @@ type AppContextValue = {
   hasUnreadMeals: boolean;
   unreadReservationsCount: number;
   getFilteredReservations: (filter: MealFilter) => Reservation[];
+  loadMeals: () => Promise<Reservation[] | null>;
   loadHomeSummary: () => Promise<HomeSummary | null>;
   loadReservationOptions: () => Promise<ReservationOptionsData | null>;
   loadProfile: () => Promise<UserProfile | null>;
   loadProfileScreenData: (screenKey: ProfileScreenKey) => Promise<ProfileScreenData | null>;
   submitReservation: (input: SubmitReservationInput) => Promise<Reservation | null>;
-  clearUnreadMeals: () => void;
+  clearUnreadMeals: () => Promise<void>;
   refreshHomeSummary: () => HomeSummary;
 };
+
+const initialAsyncState = {
+  status: 'loading',
+  data: null,
+  error: null,
+} as const;
 
 function createAsyncSuccessState<T>(data: T): AsyncState<T> {
   return {
@@ -86,115 +88,32 @@ function createAsyncEmptyState<T>(currentData: T | null): AsyncState<T> {
 
 function createInitialProfileScreenStates(): ProfileScreenStateMap {
   return {
-    personalInfo: createInitialProfileScreenState('personalInfo'),
-    mealPreferences: createInitialProfileScreenState('mealPreferences'),
-    notifications: createInitialProfileScreenState('notifications'),
-    helpCenter: createInitialProfileScreenState('helpCenter'),
-    about: createInitialProfileScreenState('about'),
+    personalInfo: { status: 'idle', data: null, error: null },
+    mealPreferences: { status: 'idle', data: null, error: null },
+    notifications: { status: 'idle', data: null, error: null },
+    helpCenter: { status: 'idle', data: null, error: null },
+    about: { status: 'idle', data: null, error: null },
   };
 }
 
-function createScenarioErrorMessage(scope: string) {
-  return new Error(`Deterministic mockApi error for ${scope}`);
-}
-
-function createInitialReservationOptionsState(): AsyncState<ReservationOptionsData> {
-  if (appScenarioFlags.reserve === 'error') {
-    return createAsyncErrorState<ReservationOptionsData>(createScenarioErrorMessage('reserve'), null);
-  }
-
-  if (appScenarioFlags.reserve === 'empty') {
-    return createAsyncEmptyState({
-      days: [],
-      slots: [],
-      mealOptions: [],
-      infoBanner: {
-        tone: 'warning',
-        title: 'Aucun service ouvert',
-        message: 'Les reservations seront rechargees plus tard.',
-      },
-    });
-  }
-
-  return createAsyncSuccessState(reservationOptions);
-}
-
-function createInitialHomeSummaryState(): AsyncState<HomeSummary> {
-  if (appScenarioFlags.home === 'error') {
-    return createAsyncErrorState<HomeSummary>(createScenarioErrorMessage('home'), null);
-  }
-
-  if (appScenarioFlags.home === 'empty') {
-    return createAsyncEmptyState({
-      ...buildHomeSummary([]),
-      impactStats: [],
-      nextReservation: null,
-    });
-  }
-
-  return createAsyncSuccessState(initialHomeSummary);
-}
-
-function createInitialProfileState(): AsyncState<UserProfile> {
-  if (appScenarioFlags.profile === 'error') {
-    return createAsyncErrorState<UserProfile>(createScenarioErrorMessage('profile'), null);
-  }
-
-  if (appScenarioFlags.profile === 'empty') {
-    return createAsyncEmptyState(buildProfileData('empty'));
-  }
-
-  return createAsyncSuccessState(buildProfileData('success'));
-}
-
-function createInitialProfileScreenState(screenKey: ProfileScreenKey): AsyncState<ProfileScreenData> {
-  const scenario = appScenarioFlags.profileDetails[screenKey];
-
-  if (scenario === 'error') {
-    return createAsyncErrorState<ProfileScreenData>(createScenarioErrorMessage(screenKey), null);
-  }
-
-  if (scenario === 'empty') {
-    return createAsyncEmptyState(buildProfileScreenData(screenKey, 'empty'));
-  }
-
-  return createAsyncSuccessState(buildProfileScreenData(screenKey, 'success'));
-}
-
-const AppContext = createContext<AppContextValue>({
-  appName: 'SmartCanteen',
-  reservations: initialReservations,
-  reservationOptionsState: createInitialReservationOptionsState(),
-  homeSummaryState: createInitialHomeSummaryState(),
-  profileState: createInitialProfileState(),
-  profileScreenStates: createInitialProfileScreenStates(),
-  hasUnreadMeals: false,
-  unreadReservationsCount: 0,
-  getFilteredReservations: () => initialReservations,
-  loadHomeSummary: async () => initialHomeSummary,
-  loadReservationOptions: async () => reservationOptions,
-  loadProfile: async () => buildProfileData('success'),
-  loadProfileScreenData: async (screenKey) => profileScreenDataMap[screenKey],
-  submitReservation: async () => null,
-  clearUnreadMeals: () => undefined,
-  refreshHomeSummary: () => initialHomeSummary,
-});
+const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 type AppProviderProps = {
   children: ReactNode;
 };
 
 export function AppProvider({ children }: AppProviderProps) {
-  const [reservations, setReservations] = useState<Reservation[]>(initialReservations);
+  const [mealsState, setMealsState] = useState<AsyncState<Reservation[]>>(initialAsyncState);
   const [reservationOptionsState, setReservationOptionsState] = useState<AsyncState<ReservationOptionsData>>(
-    createInitialReservationOptionsState(),
+    initialAsyncState,
   );
-  const [homeSummaryState, setHomeSummaryState] = useState<AsyncState<HomeSummary>>(createInitialHomeSummaryState());
-  const [profileState, setProfileState] = useState<AsyncState<UserProfile>>(createInitialProfileState());
+  const [homeSummaryState, setHomeSummaryState] = useState<AsyncState<HomeSummary>>(initialAsyncState);
+  const [profileState, setProfileState] = useState<AsyncState<UserProfile>>(initialAsyncState);
   const [profileScreenStates, setProfileScreenStates] = useState<ProfileScreenStateMap>(
     createInitialProfileScreenStates(),
   );
 
+  const reservations = mealsState.data ?? [];
   const unreadReservationsCount = reservations.filter((reservation) => reservation.isUnread).length;
   const hasUnreadMeals = unreadReservationsCount > 0;
 
@@ -203,22 +122,34 @@ export function AppProvider({ children }: AppProviderProps) {
   }
 
   function refreshHomeSummary() {
-    const nextHomeSummary = buildHomeSummary(reservations);
+    const nextHomeSummary = getCurrentHomeSummarySnapshot();
 
     setHomeSummaryState(createAsyncSuccessState(nextHomeSummary));
 
     return nextHomeSummary;
   }
 
+  async function loadMeals() {
+    setMealsState((current) => createAsyncLoadingState(current.data));
+
+    try {
+      const nextMeals = await getMeals({ category: 'all' });
+      const nextState =
+        nextMeals.length > 0 ? createAsyncSuccessState(nextMeals) : createAsyncEmptyState(nextMeals);
+
+      setMealsState(nextState);
+      return nextMeals;
+    } catch (error) {
+      setMealsState((current) => createAsyncErrorState(error, current.data));
+      return null;
+    }
+  }
+
   async function loadHomeSummary() {
     setHomeSummaryState((current) => createAsyncLoadingState(current.data));
 
     try {
-      const responseSummary = await getHomeSummary();
-      const nextHomeSummary =
-        responseSummary.nextReservation || responseSummary.impactStats.length > 0
-          ? buildHomeSummary(reservations)
-          : responseSummary;
+      const nextHomeSummary = await getHomeSummary();
       const nextState =
         nextHomeSummary.nextReservation || nextHomeSummary.impactStats.length > 0
           ? createAsyncSuccessState(nextHomeSummary)
@@ -304,14 +235,14 @@ export function AppProvider({ children }: AppProviderProps) {
   async function submitReservation(input: SubmitReservationInput) {
     try {
       const createdReservation = await submitReservationRequest(input);
+      const nextReservations = getCurrentReservationsSnapshot();
 
-      setReservations((currentReservations) => {
-        const nextReservations = [createdReservation, ...currentReservations];
-
-        setHomeSummaryState(createAsyncSuccessState(buildHomeSummary(nextReservations)));
-
-        return nextReservations;
-      });
+      setMealsState(
+        nextReservations.length > 0
+          ? createAsyncSuccessState(nextReservations)
+          : createAsyncEmptyState(nextReservations),
+      );
+      setHomeSummaryState(createAsyncSuccessState(getCurrentHomeSummarySnapshot()));
 
       return createdReservation;
     } catch (error) {
@@ -320,19 +251,27 @@ export function AppProvider({ children }: AppProviderProps) {
     }
   }
 
-  function clearUnreadMeals() {
-    setReservations((currentReservations) =>
-      currentReservations.map((reservation) =>
-        reservation.isUnread ? { ...reservation, isUnread: false } : reservation,
-      ),
+  async function clearUnreadMeals() {
+    const nextReservations = await clearUnreadReservations();
+
+    setMealsState(
+      nextReservations.length > 0
+        ? createAsyncSuccessState(nextReservations)
+        : createAsyncEmptyState(nextReservations),
     );
+    setHomeSummaryState(createAsyncSuccessState(getCurrentHomeSummarySnapshot()));
   }
+
+  useEffect(() => {
+    void Promise.all([loadMeals(), loadHomeSummary(), loadReservationOptions(), loadProfile()]);
+  }, []);
 
   return (
     <AppContext.Provider
       value={{
         appName: 'SmartCanteen',
         reservations,
+        mealsState,
         reservationOptionsState,
         homeSummaryState,
         profileState,
@@ -340,6 +279,7 @@ export function AppProvider({ children }: AppProviderProps) {
         hasUnreadMeals,
         unreadReservationsCount,
         getFilteredReservations,
+        loadMeals,
         loadHomeSummary,
         loadReservationOptions,
         loadProfile,
@@ -355,5 +295,11 @@ export function AppProvider({ children }: AppProviderProps) {
 }
 
 export function useAppContext() {
-  return useContext(AppContext);
+  const context = useContext(AppContext);
+
+  if (!context) {
+    throw new Error('useAppContext must be used within AppProvider');
+  }
+
+  return context;
 }

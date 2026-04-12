@@ -449,7 +449,10 @@ export function findMealOption(mealId: string) {
 }
 
 function compareReservationDates(left: Reservation, right: Reservation) {
-  return new Date(left.day.isoDate).getTime() - new Date(right.day.isoDate).getTime();
+  return (
+    new Date(`${left.day.isoDate}T${left.slot.startsAt}:00`).getTime() -
+    new Date(`${right.day.isoDate}T${right.slot.startsAt}:00`).getTime()
+  );
 }
 
 export function filterReservations(reservations: Reservation[], filter: MealFilter) {

@@ -13,27 +13,114 @@ import {
 import type {
   HomeSummary,
   MealFilter,
+  MealOption,
+  NotificationSetting,
+  PaymentMethod,
+  ProfileDetailSection,
   ProfileScreenData,
   ProfileScreenKey,
   Reservation,
+  ReservationDay,
   ReservationOptionsData,
+  ReservationSlot,
   SubmitReservationInput,
   UserProfile,
 } from '../types';
 
 export const MOCK_API_DELAY_MS = 250;
 
-let reservationSequence = 0;
+type RuntimeStore = {
+  reservations: Reservation[];
+  reservationSequence: number;
+};
+
+let runtimeStore: RuntimeStore = createInitialRuntimeStore();
+
+function createInitialRuntimeStore(): RuntimeStore {
+  return {
+    reservations: cloneReservations(initialReservations),
+    reservationSequence: 0,
+  };
+}
+
+function cloneReservationDay(day: ReservationDay): ReservationDay {
+  return { ...day };
+}
+
+function cloneReservationSlot(slot: ReservationSlot): ReservationSlot {
+  return { ...slot };
+}
+
+function cloneMealOption(meal: MealOption): MealOption {
+  return {
+    ...meal,
+    tags: meal.tags.map((tag) => ({ ...tag })),
+  };
+}
 
 function cloneReservation(reservation: Reservation): Reservation {
   return {
     ...reservation,
-    day: { ...reservation.day },
-    slot: { ...reservation.slot },
-    meal: {
-      ...reservation.meal,
-      tags: reservation.meal.tags.map((tag) => ({ ...tag })),
-    },
+    day: cloneReservationDay(reservation.day),
+    slot: cloneReservationSlot(reservation.slot),
+    meal: cloneMealOption(reservation.meal),
+  };
+}
+
+function cloneReservations(reservations: Reservation[]): Reservation[] {
+  return reservations.map(cloneReservation);
+}
+
+function cloneProfile(profile: UserProfile): UserProfile {
+  return {
+    ...profile,
+    stats: profile.stats.map((stat) => ({ ...stat })),
+  };
+}
+
+function cloneNotificationSettings(settings: NotificationSetting[] | undefined) {
+  return settings?.map((setting) => ({ ...setting }));
+}
+
+function clonePaymentMethods(methods: PaymentMethod[] | undefined) {
+  return methods?.map((method) => ({ ...method }));
+}
+
+function cloneProfileSections(sections: ProfileDetailSection[]): ProfileDetailSection[] {
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) => ({ ...item })),
+  }));
+}
+
+function cloneProfileScreenData(screenData: ProfileScreenData): ProfileScreenData {
+  return {
+    ...screenData,
+    sections: cloneProfileSections(screenData.sections),
+    faqItems: screenData.faqItems?.map((item) => ({ ...item })),
+    legalSections: screenData.legalSections?.map((section) => ({ ...section })),
+    notificationSettings: cloneNotificationSettings(screenData.notificationSettings),
+    paymentMethods: clonePaymentMethods(screenData.paymentMethods),
+    callout: screenData.callout ? { ...screenData.callout } : undefined,
+  };
+}
+
+function cloneReservationOptions(options: ReservationOptionsData): ReservationOptionsData {
+  return {
+    ...options,
+    days: options.days.map(cloneReservationDay),
+    slots: options.slots.map(cloneReservationSlot),
+    mealOptions: options.mealOptions.map(cloneMealOption),
+    infoBanner: { ...options.infoBanner },
+  };
+}
+
+function cloneHomeSummary(summary: HomeSummary): HomeSummary {
+  return {
+    ...summary,
+    nextReservation: summary.nextReservation ? cloneReservation(summary.nextReservation) : null,
+    impactStats: summary.impactStats.map((stat) => ({ ...stat })),
+    infoBanner: { ...summary.infoBanner },
   };
 }
 
@@ -66,17 +153,41 @@ async function withScenario<T>(
   return successValue();
 }
 
+function createReservationFromInput(input: SubmitReservationInput): Reservation {
+  runtimeStore.reservationSequence += 1;
+
+  return {
+    id: `reservation-generated-${runtimeStore.reservationSequence}`,
+    createdAt: new Date(Date.UTC(2026, 3, 12, 9, runtimeStore.reservationSequence)).toISOString(),
+    status: 'upcoming',
+    pickupCode: `SC-${500 + runtimeStore.reservationSequence}`,
+    isUnread: true,
+    day: cloneReservationDay(findReservationDay(input.dayId)),
+    slot: cloneReservationSlot(findReservationSlot(input.slotId)),
+    meal: cloneMealOption(findMealOption(input.mealOptionId)),
+    notes: input.notes,
+  };
+}
+
+export function getCurrentReservationsSnapshot() {
+  return cloneReservations(runtimeStore.reservations);
+}
+
+export function getCurrentHomeSummarySnapshot() {
+  return cloneHomeSummary(buildHomeSummary(runtimeStore.reservations));
+}
+
 export function resetMockApiState() {
-  reservationSequence = 0;
+  runtimeStore = createInitialRuntimeStore();
 }
 
 export function getHomeSummary(): Promise<HomeSummary> {
   return withScenario(
     appScenarioFlags.home,
     'home',
-    () => buildHomeSummary(initialReservations.map(cloneReservation)),
+    () => cloneHomeSummary(buildHomeSummary(runtimeStore.reservations)),
     () => ({
-      ...buildHomeSummary([]),
+      ...cloneHomeSummary(buildHomeSummary([])),
       impactStats: [],
       infoBanner: {
         tone: 'info',
@@ -92,16 +203,7 @@ export function getReservationOptions(): Promise<ReservationOptionsData> {
   return withScenario(
     appScenarioFlags.reserve,
     'reserve',
-    () => ({
-      ...reservationOptions,
-      days: reservationOptions.days.map((day) => ({ ...day })),
-      slots: reservationOptions.slots.map((slot) => ({ ...slot })),
-      mealOptions: reservationOptions.mealOptions.map((meal) => ({
-        ...meal,
-        tags: meal.tags.map((tag) => ({ ...tag })),
-      })),
-      infoBanner: { ...reservationOptions.infoBanner },
-    }),
+    () => cloneReservationOptions(reservationOptions),
     () => ({
       days: [],
       slots: [],
@@ -119,7 +221,7 @@ export function getMeals(filter: MealFilter): Promise<Reservation[]> {
   return withScenario(
     appScenarioFlags.meals,
     'meals',
-    () => filterReservations(initialReservations.map(cloneReservation), filter),
+    () => cloneReservations(filterReservations(runtimeStore.reservations, filter)),
     () => [],
   );
 }
@@ -129,19 +231,11 @@ export function submitReservation(input: SubmitReservationInput): Promise<Reserv
     appScenarioFlags.reserve,
     'reserve',
     () => {
-      reservationSequence += 1;
+      const createdReservation = createReservationFromInput(input);
 
-      return {
-        id: `reservation-generated-${reservationSequence}`,
-        createdAt: new Date(Date.UTC(2026, 3, 12, 9, reservationSequence)).toISOString(),
-        status: 'upcoming',
-        pickupCode: `SC-${500 + reservationSequence}`,
-        isUnread: true,
-        day: findReservationDay(input.dayId),
-        slot: findReservationSlot(input.slotId),
-        meal: findMealOption(input.mealOptionId),
-        notes: input.notes,
-      };
+      runtimeStore.reservations = [createdReservation, ...runtimeStore.reservations];
+
+      return cloneReservation(createdReservation);
     },
     () => {
       throw new Error('No reservation options available');
@@ -149,12 +243,25 @@ export function submitReservation(input: SubmitReservationInput): Promise<Reserv
   );
 }
 
+export function clearUnreadReservations(): Promise<Reservation[]> {
+  return (async () => {
+    await delay();
+
+    runtimeStore.reservations = runtimeStore.reservations.map((reservation) => ({
+      ...reservation,
+      isUnread: false,
+    }));
+
+    return cloneReservations(runtimeStore.reservations);
+  })();
+}
+
 export function getProfile(): Promise<UserProfile> {
   return withScenario(
     appScenarioFlags.profile,
     'profile',
-    () => buildProfileData('success'),
-    () => buildProfileData('empty'),
+    () => cloneProfile(buildProfileData('success')),
+    () => cloneProfile(buildProfileData('empty')),
   );
 }
 
@@ -162,7 +269,7 @@ export function getProfileScreenData(screenKey: ProfileScreenKey): Promise<Profi
   return withScenario(
     appScenarioFlags.profileDetails[screenKey],
     screenKey,
-    () => buildProfileScreenData(screenKey, 'success'),
-    () => buildProfileScreenData(screenKey, 'empty'),
+    () => cloneProfileScreenData(buildProfileScreenData(screenKey, 'success')),
+    () => cloneProfileScreenData(buildProfileScreenData(screenKey, 'empty')),
   );
 }

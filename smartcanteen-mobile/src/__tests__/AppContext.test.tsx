@@ -1,9 +1,9 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Button, Text, View } from 'react-native';
 
 import { AppProvider, useAppContext } from '../context';
 import { mealOptions, reservationDays, reservationSlots } from '../data/mock-data';
-import { MOCK_API_DELAY_MS, resetMockApiState } from '../services/mockApi';
+import { MOCK_API_DELAY_MS, getMeals, resetMockApiState } from '../services/mockApi';
 
 async function flushMockApiDelay() {
   await act(async () => {
@@ -20,6 +20,8 @@ function AppContextHarness() {
     submitReservation,
     clearUnreadMeals,
     unreadReservationsCount,
+    reservationOptionsState,
+    profileState,
   } = useAppContext();
 
   return (
@@ -31,6 +33,9 @@ function AppContextHarness() {
       <Text testID="next-reservation-name">
         {homeSummaryState.data?.nextReservation?.meal.name ?? 'none'}
       </Text>
+      <Text testID="home-status">{homeSummaryState.status}</Text>
+      <Text testID="reservation-options-status">{reservationOptionsState.status}</Text>
+      <Text testID="profile-status">{profileState.status}</Text>
       <Button
         title="submit reservation"
         onPress={() =>
@@ -56,12 +61,34 @@ describe('AppContext', () => {
     jest.useRealTimers();
   });
 
-  it('prepends a newly created reservation and toggles the unread meals indicator until it is cleared', async () => {
+  it('starts in loading state and hydrates async state from the mock service', async () => {
     render(
       <AppProvider>
         <AppContextHarness />
       </AppProvider>,
     );
+
+    expect(screen.getByTestId('home-status')).toHaveTextContent('loading');
+    expect(screen.getByTestId('reservation-options-status')).toHaveTextContent('loading');
+    expect(screen.getByTestId('profile-status')).toHaveTextContent('loading');
+
+    await flushMockApiDelay();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('home-status')).toHaveTextContent('success');
+      expect(screen.getByTestId('reservation-options-status')).toHaveTextContent('success');
+      expect(screen.getByTestId('profile-status')).toHaveTextContent('success');
+    });
+  });
+
+  it('prepends a newly created reservation and keeps async meals reads consistent when unread is cleared', async () => {
+    render(
+      <AppProvider>
+        <AppContextHarness />
+      </AppProvider>,
+    );
+
+    await flushMockApiDelay();
 
     const initialTopReservationId = screen.getByTestId('top-reservation-id').props.children;
 
@@ -75,9 +102,36 @@ describe('AppContext', () => {
     expect(screen.getByTestId('unread-meals-count')).toHaveTextContent('1');
     expect(screen.getByTestId('next-reservation-name')).toHaveTextContent(mealOptions[0].name);
 
+    const mealsAfterSubmitRequest = getMeals({ category: 'all' });
+
+    await flushMockApiDelay();
+
+    await expect(mealsAfterSubmitRequest).resolves.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: screen.getByTestId('top-reservation-id').props.children,
+          isUnread: true,
+        }),
+      ]),
+    );
+
     fireEvent.press(screen.getByText('clear unread meals'));
+
+    const unreadMealsRequest = getMeals({ category: 'unread' });
+
+    await flushMockApiDelay();
 
     expect(screen.getByTestId('has-unread-meals')).toHaveTextContent('false');
     expect(screen.getByTestId('unread-meals-count')).toHaveTextContent('0');
+    await expect(unreadMealsRequest).resolves.toEqual([]);
+  });
+
+  it('throws when useAppContext is called outside the provider', () => {
+    function BrokenConsumer() {
+      useAppContext();
+      return null;
+    }
+
+    expect(() => render(<BrokenConsumer />)).toThrow('AppProvider');
   });
 });
