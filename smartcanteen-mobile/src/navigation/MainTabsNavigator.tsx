@@ -1,5 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
+import { useMealsIndicator } from '../hooks';
 import { PlaceholderScreen } from '../screens/PlaceholderScreen';
 import { colors, spacing, typography } from '../theme';
 import { appRoutes } from '../services';
@@ -10,6 +11,8 @@ import type { MainTabParamList } from '../types/navigation';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export function MainTabsNavigator() {
+  const { unreadReservationsCount } = useMealsIndicator();
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -64,7 +67,15 @@ export function MainTabsNavigator() {
             description="Historique, commandes et suivi des repas."
           />
         )}
-        options={{ tabBarLabel: mainTabLabels.meals }}
+        options={{
+          tabBarLabel: mainTabLabels.meals,
+          tabBarBadge: unreadReservationsCount > 0 ? unreadReservationsCount : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.red[400],
+            color: colors.surface,
+            fontFamily: typography.fontFamilies.medium,
+          },
+        }}
       />
       <Tab.Screen
         name={appRoutes.tabs.profile}

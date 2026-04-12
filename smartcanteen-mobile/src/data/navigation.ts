@@ -1,4 +1,5 @@
 import { appRoutes } from '../services';
+import { profileScreenDataMap } from './mock-data';
 
 export const mainTabLabels = {
   home: 'Accueil',
@@ -9,28 +10,28 @@ export const mainTabLabels = {
 
 export const profileMenuItems = [
   {
-    label: 'Informations personnelles',
+    label: profileScreenDataMap.personalInfo.title,
     route: appRoutes.profile.personalInfo,
-    description: 'Détails du compte, de l\'identité et des coordonnées.',
+    description: profileScreenDataMap.personalInfo.description,
   },
   {
-    label: 'Préférences de repas',
+    label: profileScreenDataMap.mealPreferences.title,
     route: appRoutes.profile.mealPreferences,
-    description: 'Gestion des régimes, allergies et préférences.',
+    description: profileScreenDataMap.mealPreferences.description,
   },
   {
-    label: 'Notifications',
+    label: profileScreenDataMap.notifications.title,
     route: appRoutes.profile.notifications,
-    description: 'Réglages des alertes pour les réservations et les repas.',
+    description: profileScreenDataMap.notifications.description,
   },
   {
-    label: 'Aide et support',
+    label: profileScreenDataMap.helpCenter.title,
     route: appRoutes.profile.helpCenter,
-    description: 'Accès rapide aux réponses et au support.',
+    description: profileScreenDataMap.helpCenter.description,
   },
   {
-    label: 'À propos',
+    label: profileScreenDataMap.about.title,
     route: appRoutes.profile.about,
-    description: "Informations produit et version de l'application.",
+    description: profileScreenDataMap.about.description,
   },
 ] as const;

@@ -34,51 +34,30 @@ export function ProfileStackNavigator() {
       <Stack.Screen
         name={appRoutes.profile.personalInfo}
         children={() => (
-          <ProfileDetailScreen
-            title="Informations personnelles"
-            description="Détails du compte, de l'identité et des coordonnées."
-          />
+          <ProfileDetailScreen screenKey="personalInfo" />
         )}
         options={{ title: 'Informations' }}
       />
       <Stack.Screen
         name={appRoutes.profile.mealPreferences}
         children={() => (
-          <ProfileDetailScreen
-            title="Préférences de repas"
-            description="Gestion des régimes, allergies et préférences."
-          />
+          <ProfileDetailScreen screenKey="mealPreferences" />
         )}
         options={{ title: 'Préférences' }}
       />
       <Stack.Screen
         name={appRoutes.profile.notifications}
-        children={() => (
-          <ProfileDetailScreen
-            title="Notifications"
-            description="Réglages des alertes pour les réservations et les repas."
-          />
-        )}
+        children={() => <ProfileDetailScreen screenKey="notifications" />}
         options={{ title: 'Notifications' }}
       />
       <Stack.Screen
         name={appRoutes.profile.helpCenter}
-        children={() => (
-          <ProfileDetailScreen
-            title="Aide et support"
-            description="Accès rapide aux réponses et au support."
-          />
-        )}
+        children={() => <ProfileDetailScreen screenKey="helpCenter" />}
         options={{ title: 'Aide' }}
       />
       <Stack.Screen
         name={appRoutes.profile.about}
-        children={() => (
-          <ProfileDetailScreen
-            title="À propos"
-            description="Informations produit et version de l'application."
-          />
-        )}
+        children={() => <ProfileDetailScreen screenKey="about" />}
         options={{ title: 'À propos' }}
       />
     </Stack.Navigator>
