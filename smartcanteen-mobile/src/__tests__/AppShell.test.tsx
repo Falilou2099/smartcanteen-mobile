@@ -21,6 +21,20 @@ describe('App shell', () => {
     expect(screen.getByText('Chargement de SmartCanteen')).toBeTruthy();
   });
 
+  it('shows a recovery UI when fonts fail to load and still allows continuing', async () => {
+    mockedUseFonts.mockReturnValue([false, new Error('font load failed')]);
+
+    render(<AppShell />);
+
+    expect(
+      screen.getByText("Les polices n'ont pas pu être chargées."),
+    ).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Continuer sans les polices'));
+
+    expect(await screen.findByText('Accueil')).toBeTruthy();
+  });
+
   it('renders the four main tabs in French through the real navigator tree', async () => {
     mockedUseFonts.mockReturnValue([true, null]);
 

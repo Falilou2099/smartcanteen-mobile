@@ -18,4 +18,19 @@ export const profileMenuItems = [
     route: appRoutes.profile.mealPreferences,
     description: 'Gestion des régimes, allergies et préférences.',
   },
+  {
+    label: 'Notifications',
+    route: appRoutes.profile.notifications,
+    description: 'Réglages des alertes pour les réservations et les repas.',
+  },
+  {
+    label: 'Aide et support',
+    route: appRoutes.profile.helpCenter,
+    description: 'Accès rapide aux réponses et au support.',
+  },
+  {
+    label: 'À propos',
+    route: appRoutes.profile.about,
+    description: "Informations produit et version de l'application.",
+  },
 ] as const;
