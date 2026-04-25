@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { Button, Text, View } from 'react-native';
 
 import { AppProvider, useAppContext } from '../context';
-import { mealOptions, reservationDays, reservationSlots } from '../data/mock-data';
+import { mealOptions, reservationDays, reservationSlots, userProfile } from '../data/mock-data';
 import { MOCK_API_DELAY_MS, getMeals, resetMockApiState } from '../services/mockApi';
 
 async function flushMockApiDelay() {
@@ -22,6 +22,9 @@ function AppContextHarness() {
     unreadReservationsCount,
     reservationOptionsState,
     profileState,
+    authState,
+    signIn,
+    signOut,
   } = useAppContext();
 
   return (
@@ -36,6 +39,18 @@ function AppContextHarness() {
       <Text testID="home-status">{homeSummaryState.status}</Text>
       <Text testID="reservation-options-status">{reservationOptionsState.status}</Text>
       <Text testID="profile-status">{profileState.status}</Text>
+      <Text testID="auth-status">{authState.status}</Text>
+      <Text testID="auth-email">{authState.data?.email ?? 'none'}</Text>
+      <Button
+        title="sign in"
+        onPress={() =>
+          void signIn({
+            email: userProfile.email,
+            password: 'ChangeMe123!',
+          })
+        }
+      />
+      <Button title="sign out" onPress={signOut} />
       <Button
         title="submit reservation"
         onPress={() =>
@@ -61,20 +76,23 @@ describe('AppContext', () => {
     jest.useRealTimers();
   });
 
-  it('starts in loading state and hydrates async state from the mock service', async () => {
+  it('starts unauthenticated and hydrates business state after sign in', async () => {
     render(
       <AppProvider>
         <AppContextHarness />
       </AppProvider>,
     );
 
-    expect(screen.getByTestId('home-status')).toHaveTextContent('loading');
-    expect(screen.getByTestId('reservation-options-status')).toHaveTextContent('loading');
-    expect(screen.getByTestId('profile-status')).toHaveTextContent('loading');
+    expect(screen.getByTestId('auth-status')).toHaveTextContent('empty');
+    expect(screen.getByTestId('auth-email')).toHaveTextContent('none');
 
+    fireEvent.press(screen.getByText('sign in'));
+    await flushMockApiDelay();
     await flushMockApiDelay();
 
     await waitFor(() => {
+      expect(screen.getByTestId('auth-status')).toHaveTextContent('success');
+      expect(screen.getByTestId('auth-email')).toHaveTextContent(userProfile.email);
       expect(screen.getByTestId('home-status')).toHaveTextContent('success');
       expect(screen.getByTestId('reservation-options-status')).toHaveTextContent('success');
       expect(screen.getByTestId('profile-status')).toHaveTextContent('success');
@@ -88,6 +106,8 @@ describe('AppContext', () => {
       </AppProvider>,
     );
 
+    fireEvent.press(screen.getByText('sign in'));
+    await flushMockApiDelay();
     await flushMockApiDelay();
 
     const initialTopReservationId = screen.getByTestId('top-reservation-id').props.children;
@@ -133,5 +153,22 @@ describe('AppContext', () => {
     }
 
     expect(() => render(<BrokenConsumer />)).toThrow('AppProvider');
+  });
+
+  it('returns to an unauthenticated state when signOut is called', async () => {
+    render(
+      <AppProvider>
+        <AppContextHarness />
+      </AppProvider>,
+    );
+
+    fireEvent.press(screen.getByText('sign in'));
+    await flushMockApiDelay();
+    await flushMockApiDelay();
+
+    fireEvent.press(screen.getByText('sign out'));
+
+    expect(screen.getByTestId('auth-status')).toHaveTextContent('empty');
+    expect(screen.getByTestId('auth-email')).toHaveTextContent('none');
   });
 });

@@ -1,4 +1,7 @@
 export const appRoutes = {
+  auth: {
+    login: 'Login',
+  },
   tabs: {
     home: 'Home',
     reserve: 'Reserve',

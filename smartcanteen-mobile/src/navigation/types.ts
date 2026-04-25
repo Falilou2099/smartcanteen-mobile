@@ -3,6 +3,10 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 import { appRoutes } from '../services';
 import type { MealFilterCategory } from '../types/domain';
 
+export type AuthStackParamList = {
+  [appRoutes.auth.login]: undefined;
+};
+
 export type ProfileStackParamList = {
   [appRoutes.profile.home]: undefined;
   [appRoutes.profile.allergensAndDiets]: undefined;

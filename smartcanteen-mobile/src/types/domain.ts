@@ -13,6 +13,17 @@ export type AsyncState<T> = {
   error: string | null;
 };
 
+export type AuthSession = {
+  id: string;
+  email: string;
+  fullName: string;
+};
+
+export type SignInInput = {
+  email: string;
+  password: string;
+};
+
 export type MealOptionTag = {
   id: string;
   label: string;

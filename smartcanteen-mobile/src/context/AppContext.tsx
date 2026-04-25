@@ -16,9 +16,12 @@ import {
   getProfile,
   getProfileScreenData,
   getReservationOptions,
+  signIn as signInRequest,
+  signOut as signOutRequest,
   submitReservation as submitReservationRequest,
 } from '../services';
 import type {
+  AuthSession,
   AsyncState,
   HomeSummary,
   MealFilter,
@@ -26,6 +29,7 @@ import type {
   ProfileScreenKey,
   Reservation,
   ReservationOptionsData,
+  SignInInput,
   SubmitReservationInput,
   UserProfile,
 } from '../types';
@@ -34,6 +38,7 @@ type ProfileScreenStateMap = Record<ProfileScreenKey, AsyncState<ProfileScreenDa
 
 type AppContextValue = {
   appName: string;
+  authState: AsyncState<AuthSession>;
   reservations: Reservation[];
   mealsState: AsyncState<Reservation[]>;
   reservationOptionsState: AsyncState<ReservationOptionsData>;
@@ -43,6 +48,8 @@ type AppContextValue = {
   hasUnreadMeals: boolean;
   unreadReservationsCount: number;
   getFilteredReservations: (filter: MealFilter) => Reservation[];
+  signIn: (input: SignInInput) => Promise<AuthSession | null>;
+  signOut: () => void;
   loadMeals: () => Promise<Reservation[] | null>;
   loadHomeSummary: () => Promise<HomeSummary | null>;
   loadReservationOptions: () => Promise<ReservationOptionsData | null>;
@@ -54,7 +61,13 @@ type AppContextValue = {
 };
 
 const initialAsyncState = {
-  status: 'loading',
+  status: 'idle',
+  data: null,
+  error: null,
+} as const;
+
+const initialAuthState = {
+  status: 'empty',
   data: null,
   error: null,
 } as const;
@@ -108,6 +121,7 @@ type AppProviderProps = {
 };
 
 export function AppProvider({ children }: AppProviderProps) {
+  const [authState, setAuthState] = useState<AsyncState<AuthSession>>(initialAuthState);
   const [mealsState, setMealsState] = useState<AsyncState<Reservation[]>>(initialAsyncState);
   const [reservationOptionsState, setReservationOptionsState] = useState<AsyncState<ReservationOptionsData>>(
     initialAsyncState,
@@ -124,6 +138,22 @@ export function AppProvider({ children }: AppProviderProps) {
 
   function getFilteredReservations(filter: MealFilter) {
     return filterReservations(reservations, filter);
+  }
+
+  function setBusinessStatesToIdle() {
+    setMealsState(initialAsyncState);
+    setReservationOptionsState(initialAsyncState);
+    setHomeSummaryState(initialAsyncState);
+    setProfileState(initialAsyncState);
+    setProfileScreenStates(createInitialProfileScreenStates());
+  }
+
+  function setBusinessStatesToLoading() {
+    setMealsState(createAsyncLoadingState<Reservation[]>(null));
+    setReservationOptionsState(createAsyncLoadingState<ReservationOptionsData>(null));
+    setHomeSummaryState(createAsyncLoadingState<HomeSummary>(null));
+    setProfileState(createAsyncLoadingState<UserProfile>(null));
+    setProfileScreenStates(createInitialProfileScreenStates());
   }
 
   function refreshHomeSummary() {
@@ -230,6 +260,28 @@ export function AppProvider({ children }: AppProviderProps) {
     }
   }
 
+  async function signIn(input: SignInInput) {
+    setAuthState(createAsyncLoadingState<AuthSession>(null));
+
+    try {
+      const nextSession = await signInRequest(input);
+
+      setBusinessStatesToLoading();
+      setAuthState(createAsyncSuccessState(nextSession));
+
+      return nextSession;
+    } catch (error) {
+      setAuthState(createAsyncErrorState<AuthSession>(error, null));
+      return null;
+    }
+  }
+
+  function signOut() {
+    signOutRequest();
+    setBusinessStatesToIdle();
+    setAuthState(initialAuthState);
+  }
+
   async function submitReservation(input: SubmitReservationInput) {
     try {
       const createdReservation = await submitReservationRequest(input);
@@ -260,13 +312,18 @@ export function AppProvider({ children }: AppProviderProps) {
   }
 
   useEffect(() => {
+    if (authState.status !== 'success') {
+      return;
+    }
+
     void Promise.all([loadMeals(), loadHomeSummary(), loadReservationOptions(), loadProfile()]);
-  }, []);
+  }, [authState.status]);
 
   return (
     <AppContext.Provider
       value={{
         appName: 'SmartCanteen',
+        authState,
         reservations,
         mealsState,
         reservationOptionsState,
@@ -276,6 +333,8 @@ export function AppProvider({ children }: AppProviderProps) {
         hasUnreadMeals,
         unreadReservationsCount,
         getFilteredReservations,
+        signIn,
+        signOut,
         loadMeals,
         loadHomeSummary,
         loadReservationOptions,

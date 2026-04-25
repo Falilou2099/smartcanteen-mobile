@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { useFonts } from 'expo-font';
 
 import AppShell from '../AppShell';
-import { appScenarioFlags, mealOptions, reservationDays, reservationSlots } from '../data/mock-data';
+import { appScenarioFlags, mealOptions, reservationDays, reservationSlots, userProfile } from '../data/mock-data';
 import { MOCK_API_DELAY_MS, resetMockApiState } from '../services/mockApi';
 
 jest.mock('expo-font', () => ({
@@ -19,6 +19,18 @@ async function flushMockApiDelay() {
   });
 }
 
+async function loginWithoutHydration() {
+  fireEvent.changeText(await screen.findByPlaceholderText('Adresse e-mail'), userProfile.email);
+  fireEvent.changeText(screen.getByPlaceholderText('Mot de passe'), 'ChangeMe123!');
+  fireEvent.press(screen.getByText('Se connecter'));
+}
+
+async function loginAndHydrateApp() {
+  await loginWithoutHydration();
+  await flushMockApiDelay();
+  await flushMockApiDelay();
+}
+
 describe('SmartCanteen screen state matrix', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -32,10 +44,11 @@ describe('SmartCanteen screen state matrix', () => {
     jest.useRealTimers();
   });
 
-  it('shows the reserve loading state before options hydrate', () => {
+  it('shows the reserve loading state before options hydrate', async () => {
     render(<AppShell />);
 
-    fireEvent.press(screen.getByText('Réserver'));
+    await loginWithoutHydration();
+    fireEvent.press(await screen.findByText('Réserver'));
 
     expect(screen.getByText('Chargement des réservations')).toBeTruthy();
   });
@@ -45,8 +58,7 @@ describe('SmartCanteen screen state matrix', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
-
+    await loginAndHydrateApp();
     fireEvent.press(await screen.findByText('Réserver'));
 
     expect(await screen.findByText('Aucun service ouvert')).toBeTruthy();
@@ -58,8 +70,7 @@ describe('SmartCanteen screen state matrix', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
-
+    await loginAndHydrateApp();
     fireEvent.press(await screen.findByText('Réserver'));
     await flushMockApiDelay();
 
@@ -72,8 +83,7 @@ describe('SmartCanteen screen state matrix', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
-
+    await loginAndHydrateApp();
     fireEvent.press(await screen.findByText('Réserver'));
     fireEvent.press(screen.getByTestId(`day-chip-${reservationDays[0].id}`));
     fireEvent.press(screen.getByTestId(`slot-chip-${reservationSlots[0].id}`));
@@ -89,10 +99,11 @@ describe('SmartCanteen screen state matrix', () => {
     expect(screen.queryByText('Impossible de charger les options')).toBeNull();
   });
 
-  it('shows the meals loading state before reservations hydrate', () => {
+  it('shows the meals loading state before reservations hydrate', async () => {
     render(<AppShell />);
 
-    fireEvent.press(screen.getByText('Mes repas'));
+    await loginWithoutHydration();
+    fireEvent.press(await screen.findByText('Mes repas'));
 
     expect(screen.getByText('Chargement de vos repas')).toBeTruthy();
   });
@@ -102,8 +113,7 @@ describe('SmartCanteen screen state matrix', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
-
+    await loginAndHydrateApp();
     fireEvent.press(await screen.findByText('Mes repas'));
 
     expect(await screen.findByText('Aucun repas enregistré')).toBeTruthy();
@@ -114,8 +124,7 @@ describe('SmartCanteen screen state matrix', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
-
+    await loginAndHydrateApp();
     fireEvent.press(await screen.findByText('Mes repas'));
 
     expect(await screen.findByText('Impossible de charger vos repas')).toBeTruthy();
@@ -125,8 +134,7 @@ describe('SmartCanteen screen state matrix', () => {
   it('reveals the new upcoming reservation even if meals previously stayed on a past filter', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
-
+    await loginAndHydrateApp();
     fireEvent.press(await screen.findByText('Mes repas'));
     fireEvent.press(screen.getByText('Passés'));
 

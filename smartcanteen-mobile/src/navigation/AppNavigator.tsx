@@ -1,5 +1,9 @@
+import { useAppContext } from '../context';
+import { AuthNavigator } from './AuthNavigator';
 import { MainTabsNavigator } from './MainTabsNavigator';
 
 export function AppNavigator() {
-  return <MainTabsNavigator />;
+  const { authState } = useAppContext();
+
+  return authState.status === 'success' ? <MainTabsNavigator /> : <AuthNavigator />;
 }

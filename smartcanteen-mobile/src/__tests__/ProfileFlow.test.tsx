@@ -1,9 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert } from 'react-native';
 import { useFonts } from 'expo-font';
 
 import AppShell from '../AppShell';
-import { appScenarioFlags } from '../data/mock-data';
+import { appScenarioFlags, userProfile } from '../data/mock-data';
 import { MOCK_API_DELAY_MS, resetMockApiState } from '../services/mockApi';
 
 jest.mock('expo-font', () => ({
@@ -20,6 +19,14 @@ async function flushMockApiDelay() {
   });
 }
 
+async function loginAndHydrateApp() {
+  fireEvent.changeText(await screen.findByPlaceholderText('Adresse e-mail'), userProfile.email);
+  fireEvent.changeText(screen.getByPlaceholderText('Mot de passe'), 'ChangeMe123!');
+  fireEvent.press(screen.getByText('Se connecter'));
+  await flushMockApiDelay();
+  await flushMockApiDelay();
+}
+
 describe('SmartCanteen profile flow', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -30,14 +37,13 @@ describe('SmartCanteen profile flow', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
     jest.useRealTimers();
   });
 
   it('renders the profile home success state with stats, menu items, and logout action', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
 
@@ -56,6 +62,9 @@ describe('SmartCanteen profile flow', () => {
   it('shows the profile home loading state before the shared profile data hydrates', async () => {
     render(<AppShell />);
 
+    fireEvent.changeText(await screen.findByPlaceholderText('Adresse e-mail'), userProfile.email);
+    fireEvent.changeText(screen.getByPlaceholderText('Mot de passe'), 'ChangeMe123!');
+    fireEvent.press(screen.getByText('Se connecter'));
     fireEvent.press(await screen.findByText('Profil'));
 
     expect(screen.getByText('Chargement de votre profil')).toBeTruthy();
@@ -66,7 +75,7 @@ describe('SmartCanteen profile flow', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
 
@@ -79,7 +88,7 @@ describe('SmartCanteen profile flow', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
 
@@ -96,7 +105,7 @@ describe('SmartCanteen profile flow', () => {
   ])('navigates from the profile home screen to %s', async (menuLabel, detailContent) => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText(menuLabel));
@@ -109,7 +118,7 @@ describe('SmartCanteen profile flow', () => {
   it('shows the detail loading state before a profile screen hydrates', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Notifications'));
@@ -122,7 +131,7 @@ describe('SmartCanteen profile flow', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Notifications'));
@@ -138,7 +147,7 @@ describe('SmartCanteen profile flow', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Notifications'));
@@ -161,7 +170,7 @@ describe('SmartCanteen profile flow', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Notifications'));
@@ -177,7 +186,7 @@ describe('SmartCanteen profile flow', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Notifications'));
@@ -198,7 +207,7 @@ describe('SmartCanteen profile flow', () => {
   it('toggles a notification setting locally on the notifications detail screen', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Notifications'));
@@ -217,7 +226,7 @@ describe('SmartCanteen profile flow', () => {
   it('renders payment methods through the specialized payment renderer', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Paiement'));
@@ -233,7 +242,7 @@ describe('SmartCanteen profile flow', () => {
   it('renders FAQ items through the specialized help renderer', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Aide & FAQ'));
@@ -248,7 +257,7 @@ describe('SmartCanteen profile flow', () => {
   it('renders legal sections through the specialized terms renderer', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText("Conditions d'utilisation"));
@@ -260,20 +269,15 @@ describe('SmartCanteen profile flow', () => {
     expect(screen.getByText('Responsabilité')).toBeTruthy();
   });
 
-  it('opens the simulated logout confirmation path', async () => {
-    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
-
+  it('logs out and redirects back to the login screen', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Profil'));
     fireEvent.press(screen.getByText('Se déconnecter'));
 
-    expect(alertSpy).toHaveBeenCalledWith(
-      'Se déconnecter ?',
-      'Cette maquette ne ferme pas vraiment la session.',
-      expect.any(Array),
-    );
+    expect(await screen.findByText('Bienvenue sur SmartCanteen')).toBeTruthy();
+    expect(screen.getByText('Se connecter')).toBeTruthy();
   });
 });

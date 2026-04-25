@@ -1,4 +1,4 @@
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { AvatarBadge, EmptyState, ErrorState, LoadingState } from '../../components';
 import { useAppContext } from '../../context';
@@ -9,15 +9,8 @@ import { MainScreenLayout } from '../components/MainScreenLayout';
 import { ProfileMenuRow, ProfilePill } from './components';
 
 export function ProfileHomeScreen() {
-  const { loadProfile, profileState } = useAppContext();
+  const { loadProfile, profileState, signOut } = useAppContext();
   const { openProfileRoute } = useProfileNavigation();
-
-  function handleLogoutPress() {
-    Alert.alert('Se déconnecter ?', 'Cette maquette ne ferme pas vraiment la session.', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Compris', style: 'default' },
-    ]);
-  }
 
   return (
     <MainScreenLayout>
@@ -101,7 +94,7 @@ export function ProfileHomeScreen() {
                 destructive
                 glyph="×"
                 label="Se déconnecter"
-                onPress={handleLogoutPress}
+                onPress={signOut}
               />
             </View>
           </>

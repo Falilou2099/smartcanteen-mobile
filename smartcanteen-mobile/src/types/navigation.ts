@@ -1,1 +1,1 @@
-export type { MainTabParamList, ProfileStackParamList } from '../navigation/types';
+export type { AuthStackParamList, MainTabParamList, ProfileStackParamList } from '../navigation/types';

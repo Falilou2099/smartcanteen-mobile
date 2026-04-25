@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { useFonts } from 'expo-font';
 
 import AppShell from '../AppShell';
-import { appScenarioFlags, mealOptions, reservationDays, reservationSlots } from '../data/mock-data';
+import { appScenarioFlags, mealOptions, reservationDays, reservationSlots, userProfile } from '../data/mock-data';
 import { MOCK_API_DELAY_MS, resetMockApiState } from '../services/mockApi';
 
 jest.mock('expo-font', () => ({
@@ -17,6 +17,14 @@ async function flushMockApiDelay() {
     jest.advanceTimersByTime(MOCK_API_DELAY_MS);
     await Promise.resolve();
   });
+}
+
+async function loginAndHydrateApp() {
+  fireEvent.changeText(await screen.findByPlaceholderText('Adresse e-mail'), userProfile.email);
+  fireEvent.changeText(screen.getByPlaceholderText('Mot de passe'), 'ChangeMe123!');
+  fireEvent.press(screen.getByText('Se connecter'));
+  await flushMockApiDelay();
+  await flushMockApiDelay();
 }
 
 describe('SmartCanteen main user flow', () => {
@@ -35,7 +43,7 @@ describe('SmartCanteen main user flow', () => {
   it('renders the home success state from the real summary data', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     expect(await screen.findByText('Bonjour Jeanne')).toBeTruthy();
     expect(screen.getByText('Votre prochaine pause repas se prepare ici.')).toBeTruthy();
@@ -49,7 +57,7 @@ describe('SmartCanteen main user flow', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     expect(await screen.findByText('Aucune réservation pour le moment')).toBeTruthy();
     expect(screen.getByText('Réserver un repas')).toBeTruthy();
@@ -62,7 +70,7 @@ describe('SmartCanteen main user flow', () => {
 
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     expect(await screen.findByText("Impossible de charger l'accueil")).toBeTruthy();
     expect(screen.getByText('Réessayer')).toBeTruthy();
@@ -71,7 +79,7 @@ describe('SmartCanteen main user flow', () => {
   it('filters the meals list with the rendered chips', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     fireEvent.press(await screen.findByText('Mes repas'));
 
@@ -96,7 +104,7 @@ describe('SmartCanteen main user flow', () => {
   it('completes the reservation flow and clears the unread dot once meals are opened', async () => {
     render(<AppShell />);
 
-    await flushMockApiDelay();
+    await loginAndHydrateApp();
 
     expect(screen.queryByTestId('tab-meals-unread-dot')).toBeNull();
 

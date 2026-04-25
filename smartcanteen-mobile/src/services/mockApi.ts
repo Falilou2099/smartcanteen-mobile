@@ -9,8 +9,10 @@ import {
   findReservationSlot,
   initialReservations,
   reservationOptions,
+  userProfile,
 } from '../data/mock-data';
 import type {
+  AuthSession,
   HomeSummary,
   MealFilter,
   MealOption,
@@ -23,13 +25,16 @@ import type {
   ReservationDay,
   ReservationOptionsData,
   ReservationSlot,
+  SignInInput,
   SubmitReservationInput,
   UserProfile,
 } from '../types';
 
 export const MOCK_API_DELAY_MS = 250;
+export const MOCK_AUTH_PASSWORD = 'ChangeMe123!';
 
 type RuntimeStore = {
+  authSession: AuthSession | null;
   reservations: Reservation[];
   reservationSequence: number;
 };
@@ -38,9 +43,14 @@ let runtimeStore: RuntimeStore = createInitialRuntimeStore();
 
 function createInitialRuntimeStore(): RuntimeStore {
   return {
+    authSession: null,
     reservations: cloneReservations(initialReservations),
     reservationSequence: 0,
   };
+}
+
+function cloneAuthSession(session: AuthSession): AuthSession {
+  return { ...session };
 }
 
 function cloneReservationDay(day: ReservationDay): ReservationDay {
@@ -207,6 +217,30 @@ export function getCurrentHomeSummarySnapshot() {
 
 export function resetMockApiState() {
   runtimeStore = createInitialRuntimeStore();
+}
+
+export async function signIn(input: SignInInput): Promise<AuthSession> {
+  await Promise.resolve();
+
+  const normalizedEmail = input.email.trim().toLowerCase();
+
+  if (normalizedEmail !== userProfile.email.toLowerCase() || input.password !== MOCK_AUTH_PASSWORD) {
+    throw new Error('Adresse e-mail ou mot de passe incorrect.');
+  }
+
+  const nextSession = {
+    id: userProfile.id,
+    email: userProfile.email,
+    fullName: userProfile.fullName,
+  };
+
+  runtimeStore.authSession = nextSession;
+
+  return cloneAuthSession(nextSession);
+}
+
+export function signOut() {
+  runtimeStore.authSession = null;
 }
 
 export function getHomeSummary(): Promise<HomeSummary> {
